@@ -41,7 +41,8 @@ const store = {
 let memCart = store.get();
 const cart = () => memCart;
 function addToCart(id, n=1){ const c={...cart()}; c[id]=(c[id]||0)+n; if(c[id]<=0) delete c[id]; store.set(c); badge(); }
-function cartLines(){ return Object.entries(cart()).filter(([id])=>byId[id]).map(([id,q])=>({p:byId[id],q})); }
+// Seuls les articles encore en stock comptent : un article épuisé depuis l'ajout au panier ne peut plus être payé
+function cartLines(){ return Object.entries(cart()).filter(([id])=>byId[id] && byId[id].stock && !byId[id].demande).map(([id,q])=>({p:byId[id],q})); }
 function cartTotal(){ return cartLines().reduce((s,l)=>s+linePrice(l.p,l.q),0); }
 function cartCount(){ return cartLines().reduce((s,l)=>s+l.q,0); }
 function badge(){ const n=cartCount(); $("#cartN").textContent=n; $("#cartN").hidden = n===0; }

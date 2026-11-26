@@ -80,7 +80,7 @@ const VIEWS = {
           <h1>Tout pour vos chantiers, <em>prêt à retirer</em> à Sada.</h1>
           <p>Commandez en ligne, payez par carte ou au retrait, et récupérez vos articles gratuitement au magasin.</p>
           <div class="cta"><a class="btn" href="#catalogue" data-rayon="Tous">Voir le catalogue →</a><a class="btn ghost" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">Commander sur WhatsApp</a></div>
-          <div class="trust"><span>✅ <b>${CATALOG.filter(p=>p.stock).length}</b> articles en stock</span><span>🔒 Paiement <b>SumUp</b></span><span>🆓 Retrait <b>gratuit</b></span></div></div>
+          <div class="trust"><span>✅ <b>${CATALOG.filter(p=>p.stock).length}</b> articles en stock</span><span>🔒 Paiement <b>SumUp</b></span><span>📍 Retrait <b>au magasin</b></span></div></div>
         ${hero.length===3?`<div class="pics">${hero.map(p=>`<button data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${thumb(p)}</button>`).join("")}</div>`:""}
       </section>
       <section class="sec"><div class="sec-h"><h2>Rayons</h2><a href="#catalogue" data-rayon="Tous">Tout le catalogue →</a></div>
@@ -93,7 +93,7 @@ const VIEWS = {
       <section class="sec"><div class="sec-h"><div><span class="eyebrow">Sélection</span><h2>Les incontournables</h2></div><a href="#catalogue" data-rayon="Tous">Voir tout →</a></div>
         <div class="grid">${sel.map(card).join("")}</div></section>
       <section class="sec reas">
-        <div class="re"><span class="ic">📍</span><div><b>Retrait gratuit</b><small>Au magasin de Sada, dès que nous vous appelons.</small></div></div>
+        <div class="re"><span class="ic">📍</span><div><b>Retrait au magasin</b><small>Au magasin de Sada, dès que nous vous appelons.</small></div></div>
         <div class="re"><span class="ic">🔒</span><div><b>Paiement sécurisé</b><small>Carte bancaire via SumUp, ou paiement au retrait.</small></div></div>
         <div class="re"><span class="ic">🧾</span><div><b>Confirmation par e-mail</b><small>Et un QR code à présenter au comptoir.</small></div></div>
         <div class="re"><span class="ic">💬</span><div><b>Conseil sur place</b><small>Une question ? ${esc(CFG.phone)} ou WhatsApp.</small></div></div>
@@ -140,7 +140,7 @@ const VIEWS = {
             ${online?`<option value="card">Carte bancaire maintenant (paiement sécurisé SumUp)</option>`:""}
             <option value="pickup">Au retrait en magasin (espèces ou carte)</option>
           </select></label>
-        <div class="note">📍 Retrait gratuit au magasin de Sada. Nous vous appelons dès que la commande est prête.</div>
+        <div class="note">📍 Retrait au magasin de Sada. Nous vous appelons dès que la commande est prête.</div>
         <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="cCgv" required style="width:auto;margin-top:3px"> <span>J'accepte les <a href="#infos">conditions générales de vente</a> et la <a href="#infos">politique de confidentialité</a>.</span></label>
         <button class="btn block" type="submit">Commander avec obligation de paiement</button>
       </form>` + ordersHtml();

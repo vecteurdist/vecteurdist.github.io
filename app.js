@@ -81,7 +81,7 @@ const VIEWS = {
           <p>Commandez en ligne, payez par carte ou au retrait, et récupérez vos articles gratuitement au magasin.</p>
           <div class="cta"><a class="btn" href="#catalogue" data-rayon="Tous">Voir le catalogue →</a><a class="btn ghost" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">Commander sur WhatsApp</a></div>
           <div class="trust"><span>✅ <b>${CATALOG.filter(p=>p.stock).length}</b> articles en stock</span><span>🔒 Paiement <b>SumUp</b></span><span>📍 Retrait <b>au magasin</b></span></div></div>
-        ${hero.length===3?`<div class="pics">${hero.map(p=>`<button data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${thumb(p)}</button>`).join("")}</div>`:""}
+        ${tvSpots().length?`<div class="tvwrap"><div class="tv" id="tv" aria-roledescription="publicité"></div><div class="tvfoot"></div></div>`:hero.length===3?`<div class="pics">${hero.map(p=>`<button data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${thumb(p)}</button>`).join("")}</div>`:""}
       </section>
       <section class="sec"><div class="sec-h"><h2>Rayons</h2><a href="#catalogue" data-rayon="Tous">Tout le catalogue →</a></div>
         <div class="cats">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<a class="cat" href="#catalogue" data-rayon="${esc(c)}"><span class="ic">${CAT_ICON[c]||"📦"}</span><span><b>${esc(c)}</b><small>${n} article${n>1?"s":""}</small></span></a>`).join("")}</div></section>
@@ -236,6 +236,38 @@ const VIEWS = {
   }
 };
 
+/* ---------- pub télé de l'accueil : un spot de 15 s par article ----------
+   Structure d'un spot télé : accroche (0–2,5 s) → produit en vedette (2,5–7 s) → points forts (7–10,5 s)
+   → prix en plein écran (10,5–13 s) → écran de fin avec logo et adresse (13–15 s). */
+const TV_SPOTS = [
+  {id:"poste-a-souder-arc-300", cut:"tv-souder.webp", hook:["Besoin de","souder ?"], cat:"Soudure", name:"Poste à souder ARC-300", pts:["Affichage numérique","Réglage de l'intensité","Poignée de transport"]},
+  {id:"malaxeur-electrique-1400-w-boerte", cut:"tv-malaxeur.webp", hook:["Du mortier","à faire ?"], cat:"Mortier · enduit · colle", name:"Malaxeur 1400 W", pts:["1400 W · 220 V","2 vitesses","Fouet Ø 120 mm"]},
+  {id:"projecteur-led-200-w-fybl", cut:"tv-projecteur.webp", hook:["Besoin de","lumière ?"], cat:"Éclairage extérieur", name:"Projecteur LED 200 W", pts:["200 W très puissant","Boîtier aluminium","Cour, chantier, façade"]},
+  {id:"ventilateur-sur-pied-diamond", cut:"tv-ventilateur.webp", hook:["Il fait","chaud ?"], cat:"Ventilation", name:"Ventilateur Diamond", pts:["Sur pied","Boîtier de commande","Maison, bureau, boutique"]},
+  {id:"drone-telecommande-avec-camera-hd", cut:"tv-drone.webp", hook:["Envie de","hauteur ?"], cat:"High-tech", name:"Drone caméra HD", pts:["Caméra haute définition","Télécommande incluse","Protections d'hélices"]}
+];
+const tvSpots = () => TV_SPOTS.filter(s=>byId[s.id]&&byId[s.id].stock&&byId[s.id].img);
+let tvTimer = null, tvIdx = 0;
+function tvPlay(){
+  clearTimeout(tvTimer);
+  const el = document.getElementById("tv"), spots = tvSpots();
+  if(!el || !spots.length) return;
+  const s = spots[tvIdx % spots.length], p = byId[s.id];
+  const [ent, dec] = eur(p.price).replace(/\s?€/,"").split(",");
+  const prix = `${ent}<sup>${dec&&dec!=="00"?","+dec:""}€</sup>`, img = `<img src="${esc(s.cut)}" alt="">`; // photo détourée (sans fond)
+  el.innerHTML = `<div class="tv-spot" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Publicité : ${esc(s.name)}, ${esc(eur(p.price))}. Voir l'article">
+      <div class="sc sc1"><div class="rayures"></div><span class="h-cat">${esc(s.cat)}</span><b class="h-l1">${esc(s.hook[0])}</b><b class="h-l2">${esc(s.hook[1])}</b></div>
+      <div class="sc sc2"><div class="ph">${img}<i class="shine" style="--m:url(${esc(s.cut)})"></i></div><div class="nom"><span>${esc(s.cat)}</span><b>${esc(s.name)}</b></div></div>
+      <div class="sc sc3"><div class="ph">${img}</div><ul>${s.pts.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+      <div class="sc sc4"><div class="rayures"></div><div class="ph">${img}</div><div class="pc"><small>Prix choc</small><b>${prix}</b><i>${esc(s.name)}</i></div></div>
+      <div class="sc sc5"><div class="logo"><span>V</span>VECTEURDIST</div><p>Quincaillerie · outillage · high-tech</p><p class="adr">📍 Disponible au magasin de Sada</p><p class="web">vecteurdist.com · 06 93 04 00 85</p><span class="btn">Voir l'article →</span></div>
+    </div>
+    <div class="tv-pub">PUBLICITÉ</div><div class="tv-bar"><i></i></div>`;
+  document.querySelector(".tvfoot").innerHTML = spots.map((x,i)=>`<i class="${i===tvIdx%spots.length?"on":""}"></i>`).join("");
+  tvIdx++;
+  tvTimer = setTimeout(()=>{ if(document.getElementById("tv")) tvPlay(); }, 15000);
+}
+
 function render(){
   const v = (location.hash.replace("#","").split("?")[0]||"accueil");
   const view = Object.prototype.hasOwnProperty.call(VIEWS, v) ? v : "accueil";
@@ -244,6 +276,7 @@ function render(){
   $("#view").dataset.view = view;
   document.querySelectorAll(".hsearch input").forEach(i=>{ if(i!==document.activeElement) i.value = state.q; });
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.go===(view==="kit"?"accueil":view)?"page":"false"));
+  if(view==="accueil") tvPlay(); else clearTimeout(tvTimer);
   if(view==="calcul") calc();
   if(view==="panier") afterPay();
   if(view==="vendeur") initVendeur();

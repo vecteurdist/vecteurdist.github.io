@@ -178,3 +178,82 @@ h2{font-family:var(--display);font-weight:900;font-size:22px;margin:18px 0 10px;
 .order{display:flex;gap:14px;align-items:flex-start}.order .qr{width:132px;flex:none;background:#fff;padding:2px}.order .qr svg{display:block;width:100%;height:auto}.order ul{margin:6px 0 0;padding-left:18px;font-size:13px}
 .scan video{width:100%;max-height:60vh;background:#000;border-radius:4px;margin-bottom:10px}
 .verdict{margin-top:12px;border-left:6px solid var(--line)}.verdict.ok{border-left-color:var(--ok)}.verdict.bad{border-left-color:#c0392b}.verdict .big{font-family:var(--display);font-weight:900;font-size:28px;margin-bottom:4px}.verdict .warn{color:#c0392b;font-weight:700}
+/* ---------- pub télé de l'accueil : spot de 15 s en 5 plans (accroche, produit, points forts, prix, fin) ---------- */
+.tvwrap{padding:0 20px 20px}
+.tv{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;container-type:inline-size;background:#0f1113;
+ border:10px solid #1b1e21;box-shadow:0 0 0 2px #3a3f44,0 18px 38px rgba(0,0,0,.28)}
+.tv::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;background:
+ linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 35%),radial-gradient(120% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.35))}
+.tvfoot{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.tvfoot i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.tvfoot i.on{background:var(--orange);width:20px;border-radius:4px}
+.tv-spot{position:absolute;inset:0;cursor:pointer}
+.tv-spot:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+.tv-pub{position:absolute;left:10px;top:8px;z-index:9;font-weight:800;letter-spacing:.14em;font-size:clamp(8px,2.2cqw,11px);color:#fff;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:3px}
+.tv-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15);z-index:9}
+.tv-bar i{display:block;height:100%;background:var(--orange);transform-origin:left;animation:tvBar 15s linear both}
+/* chaque plan n'est visible que pendant son animation : coupe franche comme au montage */
+.sc{position:absolute;inset:0;overflow:hidden;opacity:0;animation-name:tvOn;animation-timing-function:linear;animation-fill-mode:none}
+.sc1{animation-duration:2.5s;animation-delay:0s;background:var(--orange)}
+.sc2{animation-duration:4.5s;animation-delay:2.5s;background:radial-gradient(circle at 50% 38%,#ffffff 0,#e4e8ee 45%,#b8c1cc 100%)}
+.sc3{animation-duration:3.5s;animation-delay:7s;background:radial-gradient(circle at 25% 45%,#ffffff 0,#e4e8ee 40%,#b8c1cc 100%)}
+.sc4{animation-duration:2.5s;animation-delay:10.5s;background:#E3241B}
+.sc5{animation-duration:2s;animation-delay:13s;background:#1b1e21}
+.rayures{position:absolute;inset:-50%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 18px,transparent 18px 46px);animation:tvRay 2.5s linear infinite}
+.ph{position:absolute}.ph img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(0,0,0,.35))}
+/* 1. accroche */
+.sc1{display:grid;place-content:center;justify-items:center;text-align:center;color:#fff}
+.sc1 .h-cat{position:relative;font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(9px,3cqw,14px);background:#17191b;padding:4px 10px;animation:tvUp .4s ease-out .1s both}
+.sc1 b{position:relative;display:block;font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.02em}
+.sc1 .h-l1{font-size:clamp(22px,9cqw,52px);margin-top:10px;animation:tvSlam .45s cubic-bezier(.2,.9,.3,1.3) .35s both}
+.sc1 .h-l2{font-size:clamp(34px,15cqw,86px);color:#17191b;animation:tvSlam .45s cubic-bezier(.2,.9,.3,1.3) .85s both,tvShake .3s 1.3s 2}
+/* 2. produit en vedette */
+.sc2 .ph{left:8%;right:8%;top:4%;height:68%;animation:tvZoom 4.5s cubic-bezier(.15,.8,.3,1) 2.5s both}
+.shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);background-size:260% 100%;mix-blend-mode:overlay;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;animation:tvShine 1.3s ease-in-out 3.6s both}
+.sc2 .nom{position:absolute;left:0;right:0;bottom:0;background:#17191b;color:#fff;padding:clamp(8px,3cqw,16px) clamp(10px,4cqw,20px) clamp(12px,4cqw,20px);animation:tvRise .5s ease-out 3.2s both}
+.sc2 .nom span{display:block;color:var(--orange);font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:clamp(9px,2.6cqw,13px)}
+.sc2 .nom b{display:block;font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.95;font-size:clamp(18px,7cqw,40px);text-wrap:balance}
+/* 3. points forts */
+.sc3 .ph{left:-4%;top:10%;width:50%;height:80%;animation:tvSlideL .5s ease-out 7s both}
+.sc3 ul{list-style:none;margin:0;padding:0;position:absolute;left:46%;right:5%;top:50%;transform:translateY(-50%);display:grid;gap:clamp(6px,2.4cqw,12px)}
+.sc3 li{background:#17191b;color:#fff;font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:1.05;font-size:clamp(12px,4.4cqw,24px);padding:clamp(6px,2cqw,10px) clamp(8px,2.6cqw,14px);border-left:clamp(4px,1.4cqw,8px) solid var(--orange);animation:tvPop .4s cubic-bezier(.2,.9,.3,1.4) both}
+.sc3 li:nth-child(1){animation-delay:7.3s}.sc3 li:nth-child(2){animation-delay:8.3s}.sc3 li:nth-child(3){animation-delay:9.3s}
+/* 4. prix en plein écran */
+.sc4 .ph{right:-6%;bottom:-4%;width:46%;height:62%;animation:tvSlideR .5s ease-out 10.5s both}
+.sc4 .ph img{filter:drop-shadow(0 16px 18px rgba(0,0,0,.45))}
+.sc4 .pc{position:absolute;left:6%;top:12%;color:#fff}
+.sc4 .pc small{display:inline-block;background:#FFC400;color:#17191b;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(10px,3.4cqw,17px);padding:3px 10px;transform:rotate(-3deg);animation:tvUp .3s ease-out 10.6s both}
+.sc4 .pc b{display:block;font-family:var(--display);font-weight:900;line-height:.9;letter-spacing:-.03em;font-size:clamp(46px,22cqw,130px);text-shadow:0 6px 0 rgba(0,0,0,.25);animation:tvSlam .5s cubic-bezier(.2,.9,.3,1.4) 10.9s both,tvShake .25s 11.4s 2}
+.sc4 .pc sup{font-size:.42em;vertical-align:top;margin-left:2px}
+.sc4 .pc i{display:block;font-style:normal;font-weight:800;font-size:clamp(10px,3.2cqw,16px);max-width:52cqw;opacity:.9;animation:tvUp .4s ease-out 11.6s both}
+/* 5. écran de fin */
+.sc5{display:grid;place-content:center;justify-items:center;text-align:center;color:#fff;gap:clamp(4px,1.6cqw,8px)}
+.sc5 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:900;letter-spacing:.06em;font-size:clamp(18px,7cqw,40px);animation:tvSlam .45s ease-out 13s both}
+.sc5 .logo span{display:grid;place-items:center;width:1.3em;height:1.3em;background:var(--orange);color:#17191b}
+.sc5 p{margin:0;color:#cfd3d6;font-weight:600;font-size:clamp(10px,3cqw,15px);animation:tvUp .4s ease-out 13.3s both}
+.sc5 .adr{color:#fff;font-weight:800;font-size:clamp(11px,3.6cqw,18px)}
+.sc5 .web{color:#FFC400;font-weight:800}
+.sc5 .btn{margin-top:clamp(4px,1.6cqw,8px);background:var(--orange);color:#fff;border-radius:8px;font-weight:800;font-size:clamp(11px,3.2cqw,15px);padding:clamp(6px,2cqw,10px) clamp(12px,4cqw,20px);animation:tvUp .4s ease-out 13.6s both,tvPulse .9s ease-in-out 14s 1}
+@keyframes tvOn{from{opacity:1}to{opacity:1}}
+@keyframes tvRay{to{transform:translateX(46px)}}
+@keyframes tvSlam{0%{opacity:0;transform:scale(2.6)}70%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
+@keyframes tvShake{25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}
+@keyframes tvZoom{from{opacity:0;transform:scale(.55)}25%{opacity:1}to{opacity:1;transform:scale(1.06)}}
+@keyframes tvShine{from{background-position:120% 0}to{background-position:-30% 0}}
+@keyframes tvUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes tvRise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes tvPop{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes tvSlideL{from{opacity:0;transform:translateX(-30%)}to{opacity:1;transform:none}}
+@keyframes tvSlideR{from{opacity:0;transform:translateX(40%) rotate(8deg)}to{opacity:1;transform:rotate(-4deg)}}
+@keyframes tvPulse{50%{transform:scale(1.08)}}
+@keyframes tvBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(min-width:860px){.tvwrap{padding:28px 28px 28px 0}}
+@media(max-width:859px){.tv{aspect-ratio:4/5}}
+/* téléphone (écran étroit) : points forts sous le produit */
+@container (max-width:400px){
+ .sc3 .ph{left:15%;top:4%;width:70%;height:44%}
+ .sc3 ul{left:6%;right:6%;top:52%;transform:none}
+ .sc4 .ph{width:56%;height:44%}
+}
+/* mouvement réduit : on montre l'écran de fin fixe */
+@media(prefers-reduced-motion:reduce){.tv *{animation:none!important}.sc5{opacity:1}.sc5 *{opacity:1}}

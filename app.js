@@ -262,7 +262,7 @@ function tvPlay(){
       <div class="sc sc4"><div class="rayures"></div><div class="ph">${img}</div><div class="pc"><small>Prix choc</small><b>${prix}</b><i>${esc(s.name)}</i></div></div>
       <div class="sc sc5"><div class="logo"><span>V</span>VECTEURDIST</div><p>Quincaillerie · outillage · high-tech</p><p class="adr">📍 Disponible au magasin de Sada</p><p class="web">vecteurdist.com · 06 93 04 00 85</p><span class="btn">Voir l'article →</span></div>
     </div>
-    <div class="tv-pub">PUBLICITÉ</div><div class="tv-bar"><i></i></div>`;
+    <div class="tv-bar"><i></i></div>`;
   document.querySelector(".tvfoot").innerHTML = spots.map((x,i)=>`<i class="${i===tvIdx%spots.length?"on":""}"></i>`).join("");
   tvIdx++;
   tvTimer = setTimeout(()=>{ if(document.getElementById("tv")) tvPlay(); }, 15000);

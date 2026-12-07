@@ -244,7 +244,8 @@ const TV_SPOTS = [
   {id:"malaxeur-electrique-1400-w-boerte", cut:"tv-malaxeur.webp", hook:["Du mortier","à faire ?"], cat:"Mortier · enduit · colle", name:"Malaxeur 1400 W", pts:["1400 W · 220 V","2 vitesses","Fouet Ø 120 mm"]},
   {id:"projecteur-led-200-w-fybl", cut:"tv-projecteur.webp", hook:["Besoin de","lumière ?"], cat:"Éclairage extérieur", name:"Projecteur LED 200 W", pts:["200 W très puissant","Boîtier aluminium","Cour, chantier, façade"]},
   {id:"ventilateur-sur-pied-diamond", cut:"tv-ventilateur.webp", hook:["Il fait","chaud ?"], cat:"Ventilation", name:"Ventilateur Diamond", pts:["Sur pied","Boîtier de commande","Maison, bureau, boutique"]},
-  {id:"drone-telecommande-avec-camera-hd", cut:"tv-drone.webp", hook:["Envie de","hauteur ?"], cat:"High-tech", name:"Drone caméra HD", pts:["Caméra haute définition","Télécommande incluse","Protections d'hélices"]}
+  {id:"drone-telecommande-avec-camera-hd", cut:"tv-drone.webp", hook:["Envie de","hauteur ?"], cat:"High-tech", name:"Drone caméra HD", pts:["Caméra haute définition","Télécommande incluse","Protections d'hélices"]},
+  {id:"lampadaire-solaire-led-400-w-avec-detecteur", video:"pub-video-lampadaire.mp4", name:"Lampadaires solaires LED 300 W et 400 W"} // pub vidéo de 15 s, jouée après les spots
 ];
 const tvSpots = () => TV_SPOTS.filter(s=>byId[s.id]&&byId[s.id].stock&&byId[s.id].img);
 let tvTimer = null, tvIdx = 0;
@@ -253,6 +254,13 @@ function tvPlay(){
   const el = document.getElementById("tv"), spots = tvSpots();
   if(!el || !spots.length) return;
   const s = spots[tvIdx % spots.length], p = byId[s.id];
+  if(s.video){
+    el.innerHTML = `<div class="tv-spot tv-video" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Publicité vidéo : ${esc(s.name)}. Voir l'article"><video src="${esc(s.video)}" muted autoplay playsinline></video></div><div class="tv-bar"><i></i></div>`;
+    document.querySelector(".tvfoot").innerHTML = spots.map((x,i)=>`<i class="${i===tvIdx%spots.length?"on":""}"></i>`).join("");
+    tvIdx++;
+    tvTimer = setTimeout(()=>{ if(document.getElementById("tv")) tvPlay(); }, 15000);
+    return;
+  }
   const [ent, dec] = eur(p.price).replace(/\s?€/,"").split(",");
   const prix = `${ent}<sup>${dec&&dec!=="00"?","+dec:""}€</sup>`, img = `<img src="${esc(s.cut)}" alt="">`; // photo détourée (sans fond)
   el.innerHTML = `<div class="tv-spot" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Publicité : ${esc(s.name)}, ${esc(eur(p.price))}. Voir l'article">

@@ -13,6 +13,35 @@ const CFG = Object.assign({
 }, window.VD_CONFIG || {});
 
 const CAT_ICON = {"Outillage":"🔨","Téléphonie":"📱","High-Tech":"🔊","Peinture":"🪣","Quincaillerie":"🔩","Matériaux":"🧱","Plomberie & sanitaire":"🚿","Électricité & climatisation":"💡"};
+// Icônes au trait pour les rayons et les services (les emoji restent en secours pour les photos manquantes)
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  "Outillage":'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  "Téléphonie":'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  "High-Tech":'<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1"/>',
+  "Électricité & climatisation":'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+  "Plomberie & sanitaire":'<path d="M12 2.5s-6 6.8-6 11.5a6 6 0 0 0 12 0c0-4.7-6-11.5-6-11.5z"/>',
+  "Quincaillerie":'<path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><circle cx="12" cy="12" r="3"/>',
+  "Matériaux":'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/>',
+  "Peinture":'<rect x="3" y="3" width="15" height="6" rx="1"/><path d="M18 6h3v5l-9 2v3"/><rect x="10" y="16" width="4" height="6" rx="1"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  wa:'<path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.6 2.9 6.5 6.5 6.5l1-1.6-2-1-1 .8a4.5 4.5 0 0 1-2.2-2.2l.8-1-1-2z"/>',
+  fb:'<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/>',
+  msg:'<path d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.3 6.4V21l3-1.7c.9.3 1.8.4 2.7.4 5 0 9-3.7 9-8.4S17 3 12 3z"/><path d="M7.5 13.5l3-3.2 2.2 2 3.8-2.8-3 3.3-2.2-2z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  cart:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  calc:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/>',
+  phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  heart:'<path d="M12 20.5s-7.8-4.7-9.4-9.6C1.5 7.5 3.7 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.3 0 5.5 3 4.4 6.4-1.6 4.9-9.4 9.6-9.4 9.6z"/>'
+};
+const ico = k => svg(ICO[k]||ICO.box);
 const KIT_IDS = ["clips-pour-croisillons-autonivelants-carrelage-joint-1-5-mm-sachet","clips-pour-croisillons-autonivelants-carrelage-joint-2-mm-sachet-de-100","pince-de-serrage-pour-croisillons-autonivelants","cales-de-carrelage-biseautees-rouges-sachet"];
 const HOURS = [["Lundi","8h–12h · 14h–17h"],["Mardi","8h–12h · 14h–17h"],["Mercredi","8h–12h · 14h–17h"],["Jeudi","8h–12h · 14h–17h"],["Vendredi","14h–17h"],["Samedi","8h–12h · 14h–17h"],["Dimanche","8h–12h"]];
 
@@ -27,7 +56,43 @@ const linePrice = (p, q) => hasPack(p)
   ? (Math.floor(q/p.pack.n)*Math.round(p.pack.price*100) + (q%p.pack.n)*Math.round(p.price*100))/100
   : p.price*q;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let CATALOG = [], byId = {}, state = {cat:"Tous", q:""};
+/* @pur-debut : fonctions sans DOM, testées par test-fonctions.mjs (hors du site) */
+// Recherche sans accents ni casse, pluriel simple (s/x final) ; chaque mot tapé doit commencer un mot du nom ou du rayon
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const stem = w => w.length>3 ? w.replace(/[sx]$/,"") : w;
+const words = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean).map(stem);
+const matchQ = (p, q) => { const qw = words(q); if(!qw.length) return true; const hw = words(p.name+" "+p.cat); return qw.every(w=>hw.some(h=>h.startsWith(w))); };
+// Nom échappé, avec en gras le début de mot qui correspond à chaque mot tapé
+function hilite(name, q){
+  const ch = [...String(name)], low = ch.map(c=>norm(c)[0]||c).join(""), on = ch.map(()=>false);
+  words(q).forEach(w=>{ const m = new RegExp("(^|[^a-z0-9])"+w).exec(low); if(m) for(let i=m.index+m[1].length; i<m.index+m[1].length+w.length; i++) on[i]=true; });
+  let out = "", b = false;
+  ch.forEach((c,i)=>{ if(on[i]!==b){ out += b?"</b>":"<b>"; b = on[i]; } out += esc(c); });
+  return out + (b?"</b>":"");
+}
+// Béton / mortier : kg de ciment par m³ (de béton, ou de sable pour le mortier), sable et gravier en m³ par m³
+const BETON = {dalle:{nom:"dalle / terrasse", kg:350, sable:.4, gravier:.8}, fondation:{nom:"fondation", kg:300, sable:.4, gravier:.8}, mortier:{nom:"mortier de maçonnerie", kg:300, sable:1, gravier:0}};
+function betonCalc(vol, type, sac){
+  const t = BETON[type]||BETON.dalle, v = Math.max(0, Number(vol)||0), kg = t.kg*v;
+  return {kg, sacs: v>0 ? Math.ceil(kg*1.05/sac - 1e-9) : 0, sable: Math.round(t.sable*v*100)/100, gravier: Math.round(t.gravier*v*100)/100};
+}
+// Peinture : litres arrondis au litre supérieur, puis le moins de pots possible (à égalité, le moins de litres en trop)
+const POTS = [15,10,5,2.5];
+function potsFor(L){
+  if(!(L>0)) return [];
+  let best = null;
+  for(let a=0; a<=Math.ceil(L/15); a++) for(let b=0; b<=2; b++) for(let c=0; c<=2; c++) for(let d=0; d<=2; d++){
+    const v = 15*a+10*b+5*c+2.5*d, n = a+b+c+d;
+    if(v>=L && (!best || n<best.n || (n===best.n && v<best.v))) best = {n, v, k:[a,b,c,d]};
+  }
+  return POTS.map((l,i)=>({litres:l, n:best.k[i]})).filter(x=>x.n);
+}
+function peintureCalc(m2, couches, rend){
+  const litres = m2>0 && couches>0 && rend>0 ? Math.ceil(m2*couches/rend - 1e-9) : 0;
+  return {litres, pots: potsFor(litres)};
+}
+/* @pur-fin */
+let CATALOG = [], byId = {}, state = {cat:"Tous", q:"", sort:"pert", calc:"carrelage"};
 // Invitation d'installation (Android/Chrome) gardée pour le bouton de la page « Installer l'appli »
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; if(location.hash==="#installer") render(); });
@@ -53,12 +118,16 @@ function thumb(p, cls=""){
   return p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" class="${cls}" data-ico="${CAT_ICON[p.cat]||"📦"}">`
                : `<span class="ico">${CAT_ICON[p.cat]||"📦"}</span>`;
 }
+// Nouveautés : les 8 premiers articles en stock de catalog.json (les nouveaux y sont ajoutés en tête)
+const isNew = p => CATALOG.filter(x=>x.stock).slice(0,8).includes(p);
 function card(p){
-  return `<article class="p">
-    <button class="ph" data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${p.stock?`<span class="stk">● En stock</span>`:""}${thumb(p)}</button>
-    <div class="bd"><span class="ct">${esc(p.cat)}</span><div class="nm">${esc(p.name)}</div>${hasPack(p)?`<div class="muted" style="font-size:12px;font-weight:700">${packTxt(p)}</div>`:""}
-      <div class="ft"><span class="price">${eur(p.price)}${per(p)}</span>
-      ${p.demande ? `<a class="add" href="${telHref()}" aria-label="Appeler pour ${esc(p.name)}">Sur demande</a>` : p.stock ? `<button class="add" data-add="${esc(p.id)}" aria-label="Ajouter ${esc(p.name)} au panier">+<span> Ajouter</span></button>` : `<span class="oos">Épuisé</span>`}</div></div></article>`;
+  const stk = p.demande ? `<span class="stk dem">Sur demande</span>` : p.stock ? `<span class="stk">En stock</span>` : `<span class="stk off">Épuisé</span>`;
+  return `<article class="p${p.stock||p.demande?"":" is-off"}">
+    ${favHeart(p)}<button class="ph" data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}${isNew(p)?", nouveauté":""}">${isNew(p)?`<span class="new" aria-hidden="true">Nouveau</span>`:""}${thumb(p)}</button>
+    <div class="bd"><span class="ct">${esc(p.cat)}</span><div class="nm">${esc(p.name)}</div>
+      <div class="pr"><span class="price">${eur(p.price)}${p.unit?`<small>${per(p)}</small>`:""}</span>${hasPack(p)?`<span class="pack">${packTxt(p)}</span>`:""}</div>
+      ${stk}
+      ${p.demande ? `<button class="add alt" data-open="${esc(p.id)}" aria-label="Réserver ${esc(p.name)}">${ico("cal")}<span>Réserver</span></button>` : p.stock ? `<button class="add" data-add="${esc(p.id)}" aria-label="Ajouter ${esc(p.name)} au panier">${ico("cart")}<span>Ajouter</span></button>` : `<span class="add off" aria-hidden="true">Indisponible</span>`}</div></article>`;
 }
 const telHref = () => "tel:+262"+CFG.phone.replace(/\D/g,"").slice(1);
 const mapsHref = () => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.address);
@@ -75,38 +144,48 @@ const VIEWS = {
     const counts = CATALOG.reduce((m,p)=>(m[p.cat]=(m[p.cat]||0)+1,m),{});
     const idx = (new Date().getDay()+6)%7;
     const kitImg = kit.find(p=>p.img);
+    const loc = CATALOG.find(p=>p.demande);
+    const inStock = CATALOG.filter(p=>p.stock).length;
     return `<section class="hero">
-        <div class="txt"><span class="eyebrow">Quincaillerie & high-tech · Sada, Mayotte</span>
+        <div class="txt"><span class="eyebrow">Quincaillerie &amp; high-tech · Sada</span>
           <h1>Tout pour vos chantiers, <em>prêt à retirer</em> à Sada.</h1>
           <p>Commandez en ligne, payez par carte ou au retrait, et récupérez vos articles gratuitement au magasin.</p>
-          <div class="cta"><a class="btn" href="#catalogue" data-rayon="Tous">Voir le catalogue →</a><a class="btn ghost" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">Commander sur WhatsApp</a></div>
-          <div class="trust"><span>✅ <b>${CATALOG.filter(p=>p.stock).length}</b> articles en stock</span><span>🔒 Paiement <b>SumUp</b></span><span>📍 Retrait <b>au magasin</b></span></div></div>
+          <div class="cta"><a class="btn dark" href="#catalogue" data-rayon="Tous">Voir le catalogue</a><a class="btn light" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">${ico("chat")}Commander sur WhatsApp</a></div>
+          <ul class="trust"><li><b>${inStock}</b> articles en stock</li><li>Retrait <b>gratuit</b></li><li>Paiement <b>sécurisé</b></li></ul></div>
         ${tvSpots().length?`<div class="tvwrap"><div class="tv" id="tv" aria-roledescription="publicité"></div><div class="tvfoot"></div></div>`:hero.length===3?`<div class="pics">${hero.map(p=>`<button data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${thumb(p)}</button>`).join("")}</div>`:""}
       </section>
-      <section class="sec"><div class="sec-h"><h2>Rayons</h2><a href="#catalogue" data-rayon="Tous">Tout le catalogue →</a></div>
-        <div class="cats">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<a class="cat" href="#catalogue" data-rayon="${esc(c)}"><span class="ic">${CAT_ICON[c]||"📦"}</span><span><b>${esc(c)}</b><small>${n} article${n>1?"s":""}</small></span></a>`).join("")}</div></section>
+      <section class="sec"><div class="sec-h"><h2>Nos rayons</h2><a href="#catalogue" data-rayon="Tous">Tout le catalogue</a></div>
+        <div class="cats">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<a class="cat" href="#catalogue" data-rayon="${esc(c)}"><span class="ic">${ico(c)}</span><b>${esc(c)}</b><small>${n} article${n>1?"s":""}</small></a>`).join("")}</div></section>
       <section class="sec"><div class="sec-h"><h2>Offres du moment</h2></div>
         <div class="offers">
-          ${kit.length?`<a class="offer dark" href="#kit"><div><span class="tag">KIT CARRELAGE</span><h3>Un carrelage parfaitement plat</h3><p>Clips 1,5 et 2 mm, pince de serrage, cales : tout le système autonivelant, calculé pour votre pièce.</p><span class="btn">Composer mon kit →</span></div>${kitImg?thumb(kitImg):""}</a>`:""}
-          ${brouette?`<button class="offer light" data-open="${esc(brouette.id)}"><div><span class="tag">SPÉCIAL CHANTIER</span><h3>${esc(brouette.name.split(",")[0])}</h3><div class="price-big">${eur(brouette.price)}</div><p>79,90 € l'unité dès 3 achetées : offre valable uniquement au magasin, non appliquée au paiement en ligne.</p></div>${thumb(brouette)}</button>`:""}
+          ${kit.length?`<a class="offer kit" href="#kit"><div><span class="tag">Kit carrelage</span><h3>Un carrelage parfaitement plat</h3><p>Clips 1,5 et 2 mm, pince de serrage, cales : tout le système autonivelant, calculé pour votre pièce.</p><span class="btn">Composer mon kit</span></div>${kitImg?thumb(kitImg):""}</a>`:""}
+          ${brouette?`<button class="offer promo-y" data-open="${esc(brouette.id)}"><div><span class="tag dark">Spécial chantier</span><h3>${esc(brouette.name.split(",")[0])}</h3><div class="price-big">${eur(brouette.price)}</div><p>79,90 € l'unité dès 3 achetées : offre valable uniquement au magasin, non appliquée au paiement en ligne.</p></div>${thumb(brouette)}</button>`:""}
         </div></section>
-      <section class="sec"><div class="sec-h"><div><span class="eyebrow">Sélection</span><h2>Les incontournables</h2></div><a href="#catalogue" data-rayon="Tous">Voir tout →</a></div>
+      <section class="sec"><div class="sec-h"><h2>Les incontournables</h2><a href="#catalogue" data-rayon="Tous">Voir tout</a></div>
         <div class="grid">${sel.map(card).join("")}</div></section>
+      <section class="sec"><div class="sec-h"><h2>Nos services</h2></div>
+        <div class="svcs">
+          ${loc?`<button class="svc" data-open="${esc(loc.id)}"><span class="ic">${ico("cal")}</span><span><b>Location de matériel</b><small>Malaxeur, vibreur à béton… à la journée.</small></span></button>`:""}
+          <a class="svc" href="#calcul"><span class="ic">${ico("calc")}</span><span><b>Calcul de quantités</b><small>Carrelage, béton et mortier, peinture.</small></span></a>
+          <a class="svc" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener"><span class="ic">${ico("chat")}</span><span><b>Conseil d'un vendeur</b><small>Une question ? Écrivez-nous sur WhatsApp.</small></span></a>
+        </div></section>
       <section class="sec reas">
-        <div class="re"><span class="ic">📍</span><div><b>Retrait au magasin</b><small>Au magasin de Sada, dès que nous vous appelons.</small></div></div>
-        <div class="re"><span class="ic">🔒</span><div><b>Paiement sécurisé</b><small>Carte bancaire via SumUp, ou paiement au retrait.</small></div></div>
-        <div class="re"><span class="ic">🧾</span><div><b>Confirmation par e-mail</b><small>Et un QR code à présenter au comptoir.</small></div></div>
-        <div class="re"><span class="ic">💬</span><div><b>Conseil sur place</b><small>Une question ? ${esc(CFG.phone)} ou WhatsApp.</small></div></div>
+        <div class="re"><span class="ic">${ico("pin")}</span><div><b>Retrait gratuit à Sada</b><small>Nous vous appelons dès que la commande est prête.</small></div></div>
+        <div class="re"><span class="ic">${ico("lock")}</span><div><b>Paiement sécurisé</b><small>Carte bancaire via SumUp, ou au retrait. QR code de retrait par e-mail.</small></div></div>
+        <div class="re"><span class="ic">${ico("phone")}</span><div><b>Conseil au ${esc(CFG.phone)}</b><small>Par téléphone, WhatsApp ou au comptoir.</small></div></div>
       </section>
       <section class="sec store">
         <div class="map"><div><span class="eyebrow">Le magasin</span><h3>VECTEURDIST Sada</h3><p>${esc(CFG.address)}</p></div>
-          <div class="cta"><a class="btn" href="${mapsHref()}" target="_blank" rel="noopener">Itinéraire</a><a class="btn ghost" href="${telHref()}">Appeler</a></div></div>
+          <div class="cta"><a class="btn dark" href="${mapsHref()}" target="_blank" rel="noopener">${ico("pin")}Itinéraire</a><a class="btn light" href="${telHref()}">${ico("phone")}Appeler</a></div></div>
         <div class="card hbox"><div class="hhead"><h2>Horaires</h2><span class="today-pill">Aujourd'hui : ${esc(HOURS[idx][1])}</span></div>
           <dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${h[1]}</dd>`).join("")}</dl></div>
       </section>
-      <footer class="foot"><div><b>VECTEURDIST SAS</b>Matériaux, outillage et high-tech à Sada (Mayotte). RCS Mamoudzou 944 040 351.</div>
-        <div><b>Contact</b><a href="${telHref()}">${esc(CFG.phone)}</a><br><a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a></div>
-        <div><b>Infos</b><a href="#installer">📲 Installer l'appli</a><br><a href="#infos">Mentions légales, CGV et confidentialité</a></div></footer>`;
+      <footer class="foot">
+        <div class="f-brand"><span class="logo"><i>V</i>VECTEURDIST</span><p>Matériaux, outillage et high-tech à Sada (Mayotte).</p><p>VECTEURDIST SAS · RCS Mamoudzou 944 040 351</p></div>
+        <div><b>Magasin</b><p>${esc(CFG.address)}</p><p>${HOURS.map(h=>`${h[0].slice(0,3)}. ${h[1]}`).join("<br>")}</p></div>
+        <div><b>Contact</b><p><a href="${telHref()}">${esc(CFG.phone)}</a><br><a href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a></p></div>
+        <div><b>Paiement et retrait</b><p>Carte bancaire en ligne (SumUp), ou espèces et carte au retrait. Retrait gratuit au magasin.</p><p><a href="#installer">Installer l'appli</a><br><a href="#infos">Mentions légales, CGV et confidentialité</a></p></div>
+      </footer>`;
   },
   kit(){
     const kit = KIT_IDS.map(id=>byId[id]).filter(Boolean);
@@ -116,22 +195,25 @@ const VIEWS = {
   },
   catalogue(){
     const cats = ["Tous", ...Object.entries(CATALOG.reduce((m,p)=>(m[p.cat]=(m[p.cat]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]).map(x=>x[0])];
-    const q = state.q.trim().toLowerCase();
-    const list = CATALOG.filter(p=>(state.cat==="Tous"||p.cat===state.cat) && (!q || p.name.toLowerCase().includes(q)))
-      .sort((a,b)=>(b.stock-a.stock)||(!!b.img-!!a.img));
+    const q = state.q.trim();
+    // Nouveautés = ordre de catalog.json (celui du filtre) ; Pertinence = en stock d'abord, puis avec photo
+    const SORTS = {pert:["Pertinence",(a,b)=>(b.stock-a.stock)||(!!b.img-!!a.img)], asc:["Prix croissant",(a,b)=>a.price-b.price], desc:["Prix décroissant",(a,b)=>b.price-a.price], new:["Nouveautés",null]};
+    const list = CATALOG.filter(p=>(state.cat==="Tous"||p.cat===state.cat) && matchQ(p,q));
+    if(SORTS[state.sort] && SORTS[state.sort][1]) list.sort(SORTS[state.sort][1]);
     return `<h2>Catalogue${q?` <span class="muted" style="font-size:15px;font-weight:600">· « ${esc(state.q.trim())} » (${list.length})</span>`:""}</h2>
-      <div class="chips" role="toolbar">${cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===state.cat}">${CAT_ICON[c]?CAT_ICON[c]+" ":""}${esc(c)}</button>`).join("")}</div>
+      <div class="ctools"><div class="chips" role="toolbar">${cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===state.cat}">${CAT_ICON[c]?CAT_ICON[c]+" ":""}${esc(c)}</button>`).join("")}</div>
+      <label class="sortl">Trier par<select id="sortSel">${Object.entries(SORTS).map(([k,[l]])=>`<option value="${k}"${k===state.sort?" selected":""}>${l}</option>`).join("")}</select></label></div>
       <div class="grid" id="results">${list.length?list.map(card).join(""):`<div class="empty">Aucun produit trouvé.</div>`}</div>`;
   },
   panier(){
     const lines = cartLines();
-    if(!lines.length) return `<h2>Mon panier</h2><div class="empty">Votre panier est vide.<br><br><a class="btn" href="#catalogue">Voir le catalogue</a></div>` + ordersHtml();
+    if(!lines.length) return `<h2>Mon panier</h2><div class="empty card"><span class="eic">${ico("cart")}</span>Votre panier est vide.<br><br><a class="btn" href="#catalogue">Voir le catalogue</a></div>` + ordersHtml();
     const online = !!CFG.checkoutApi;
     return `<h2>Mon panier</h2><div class="list">${lines.map(({p,q})=>`
-      <div class="line">${thumb(p)}<div class="t">${esc(p.name)}<div class="muted">${eur(p.price)}${per(p)}${hasPack(p)?` · ${packTxt(p)}<br><b>${eur(linePrice(p,q))}</b>`:""}</div></div>
+      <div class="line"><span class="lt">${thumb(p)}</span><div class="t">${esc(p.name)}<div class="muted">${eur(p.price)}${per(p)}${hasPack(p)?` · ${packTxt(p)}<br><b>${eur(linePrice(p,q))}</b>`:""}</div></div>
         <div class="qty"><button data-dec="${esc(p.id)}" aria-label="Moins">−</button><span>${q}${p.unit?" "+esc(p.unit):""}</span><button data-inc="${esc(p.id)}" aria-label="Plus">+</button></div></div>`).join("")}</div>
-      <div class="total"><span>Total</span><b>${eur(cartTotal())}</b></div>
-      <form class="form" id="checkout" novalidate>
+      <div class="total"><span>Total <small class="muted">· retrait gratuit</small></span><b>${eur(cartTotal())}</b></div>
+      <form class="form card" id="checkout" novalidate><h3 class="fh">Vos coordonnées</h3>
         <label>Nom et prénom<input id="cName" name="name" autocomplete="name" required></label>
         <label>Téléphone<input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="06 39 …"></label>
         <label>E-mail <span class="muted">(confirmation de commande et de paiement)</span><input id="cMail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="vous@exemple.fr"></label>
@@ -145,8 +227,44 @@ const VIEWS = {
         <button class="btn block" type="submit">Commander avec obligation de paiement</button>
       </form>` + ordersHtml();
   },
+  liste(){
+    const items = listeItems();
+    if(!items.length) return `<h2>Ma liste de courses</h2><div class="empty card"><span class="eic">${ico("heart")}</span>Votre liste est vide.<br>Ajoutez des articles avec le bouton « Ajouter à ma liste » de leur fiche.<br><br><a class="btn" href="#catalogue">Voir le catalogue</a></div>`;
+    const dispo = items.filter(p=>p.stock && !p.demande).length;
+    const msg = "Bonjour VECTEURDIST, voici ma liste de courses :\n" + items.map(p=>`• ${p.name} — ${eur(p.price)}${p.unit?" / "+p.unit:""}`).join("\n");
+    return `<h2>Ma liste de courses <span class="muted" style="font-size:15px;font-weight:600">(${items.length})</span></h2><p class="muted">Gardée sur ce téléphone, sans compte.</p>
+      <div class="list">${items.map(p=>`<div class="line"><button class="lt" data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${thumb(p)}</button>
+        <div class="t">${esc(p.name)}<div class="muted">${eur(p.price)}${per(p)} · ${p.demande?"Sur demande":p.stock?"En stock":"Épuisé"}</div></div>
+        <button class="btn ghost rm" data-favrm="${esc(p.id)}" aria-label="Retirer ${esc(p.name)} de ma liste">Retirer</button></div>`).join("")}</div>
+      <div class="actions lacts"><button class="btn" data-favall="1"${dispo?"":" disabled"}>${ico("cart")}Tout mettre au panier (${dispo})</button>
+        <a class="btn dark" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ico("chat")}Envoyer ma liste au magasin</a></div>
+      <h3 class="shr-h">Partager ma liste</h3>${shareBlock("Ma liste VECTEURDIST", "Ma liste de courses chez VECTEURDIST à Sada :\n" + items.map(p=>`• ${p.name} – ${eur(p.price)}${p.unit?" / "+p.unit:""}`).join("\n"), siteUrl(""), "Partager ma liste")}
+      ${dispo<items.length?`<p class="muted" style="font-size:13px">Les articles épuisés ou sur demande ne sont pas mis au panier.</p>`:""}`;
+  },
   calcul(){
-    return `<h2>Calculateur carrelage</h2><p class="muted">Estimez le nombre de carreaux et de croisillons autonivelants pour votre pièce.</p>
+    const t = state.calc, tab = (k,l)=>`<button class="chip" data-calc="${k}" aria-pressed="${t===k}" aria-controls="cp-${k}">${l}</button>`;
+    const devis = `<p class="note">Valeurs indicatives, demandez conseil au magasin.</p>`;
+    return `<div class="chips" role="toolbar" aria-label="Choisir un calculateur">${tab("carrelage","Carrelage")}${tab("beton","Béton / mortier")}${tab("peinture","Peinture")}</div>
+      <section id="cp-beton"${t==="beton"?"":" hidden"}><span class="eyebrow">Outil gratuit</span><h2 class="h-t">Calculateur béton et mortier</h2><p class="muted">Nombre de sacs de ciment, avec le sable et le gravier à prévoir.</p>
+      <form class="form card" id="bForm">
+        <label>Type d'ouvrage<select id="bT"><option value="dalle">Dalle, terrasse (≈ 350 kg de ciment par m³)</option><option value="fondation">Fondation (≈ 300 kg de ciment par m³)</option><option value="mortier">Mortier de maçonnerie (≈ 300 kg par m³ de sable)</option></select></label>
+        <div class="f3"><label>Longueur (m)<input id="bL" type="number" min="0" step="0.1" value="4" inputmode="decimal"></label><label>Largeur (m)<input id="bW" type="number" min="0" step="0.1" value="3" inputmode="decimal"></label><label>Épaisseur (cm)<input id="bE" type="number" min="0" step="1" value="10" inputmode="decimal"></label></div>
+        <label><span>Ou volume direct (m³) <span class="muted">· remplace les dimensions</span></span><input id="bV" type="number" min="0" step="0.05" inputmode="decimal" placeholder="ex. 1,5"></label>
+        <label>Taille du sac de ciment<select id="bS"><option value="25" selected>Sac de 25 kg</option><option value="35">Sac de 35 kg</option></select></label>
+      </form>
+      <div class="res" id="bRes" aria-live="polite"></div>${devis}<div id="bAct" class="cacts"></div></section>
+      <section id="cp-peinture"${t==="peinture"?"":" hidden"}><span class="eyebrow">Outil gratuit</span><h2 class="h-t">Calculateur peinture</h2><p class="muted">Litres de peinture et pots à prévoir pour vos murs.</p>
+      <form class="form card" id="pForm">
+        <div class="f3"><label>Longueur des murs (m)<input id="pL" type="number" min="0" step="0.1" value="14" inputmode="decimal"></label><label>Hauteur (m)<input id="pH" type="number" min="0" step="0.05" value="2.5" inputmode="decimal"></label><label>Ouvertures (m²)<input id="pO" type="number" min="0" step="0.5" value="4" inputmode="decimal"></label></div>
+        <p class="muted" style="margin:-4px 0 0;font-size:12.5px">Longueur des murs : tour de la pièce. Ouvertures à déduire : porte ≈ 2 m², fenêtre ≈ 1,5 m².</p>
+        <label><span>Ou surface directe (m²) <span class="muted">· remplace les murs</span></span><input id="pS" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex. 40"></label>
+        <div class="f3 f2"><label>Nombre de couches<select id="pC"><option value="1">1 couche</option><option value="2" selected>2 couches</option><option value="3">3 couches</option></select></label><label>Rendement (m² par litre)<input id="pR" type="number" min="1" step="0.5" value="10" inputmode="decimal"></label></div>
+      </form>
+      <div class="res" id="pRes" aria-live="polite"></div><p class="note" id="pPots"></p>${devis}<div id="pAct" class="cacts"></div></section>
+      <section id="cp-carrelage"${t==="carrelage"?"":" hidden"}>${VIEWS.carrelage()}</section>`;
+  },
+  carrelage(){
+    return `<span class="eyebrow">Outil gratuit</span><h2 class="h-t">Calculateur carrelage</h2><p class="muted">Estimez le nombre de carreaux et de croisillons autonivelants pour votre pièce.</p>
       <form class="form card" id="calc">
         <label>Surface à carreler (m²)<input id="kS" type="number" min="1" step="0.5" value="20" inputmode="decimal"></label>
         <label>Format des carreaux
@@ -168,7 +286,7 @@ const VIEWS = {
           <a class="btn" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn dark" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.address)}" target="_blank" rel="noopener">Itinéraire</a>
         </div></div>
-      <h2>Horaires</h2><div class="card"><dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' style="color:var(--orange);font-weight:800"':''}>${h[0]}</dt><dd>${h[1]}</dd>`).join("")}</dl></div>
+      <h2>Horaires</h2><div class="card"><dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${h[1]}</dd>`).join("")}</dl></div>
       <p class="muted" style="font-size:12.5px;margin-top:16px">VECTEURDIST SAS · RCS Mamoudzou 944 040 351 · <a href="#infos">Mentions légales, CGV et confidentialité</a></p>`;
   },
   installer(){
@@ -276,9 +394,14 @@ function tvPlay(){
   tvTimer = setTimeout(()=>{ if(document.getElementById("tv")) tvPlay(); }, 15000);
 }
 
+let shownHash = null;
 function render(){
-  const v = (location.hash.replace("#","").split("?")[0]||"accueil");
-  const view = Object.prototype.hasOwnProperty.call(VIEWS, v) ? v : "accueil";
+  const pid = location.hash.startsWith("#p=") ? decodeURIComponent(location.hash.slice(3)) : null;
+  if(pid!==null && !byId[pid]) history.replaceState(history.state, "", "#catalogue"); // lien vers un article inconnu : catalogue normal
+  else if(pid!==null && $(".sheet")){ openProduct(pid, true); return; }
+  const v = pid!==null ? "catalogue" : (location.hash.replace("#","").split("?")[0]||"accueil");
+  // « carrelage » n'est qu'un morceau de l'écran Calcul, pas un écran à part
+  const view = Object.prototype.hasOwnProperty.call(VIEWS, v) && v!=="carrelage" ? v : "accueil";
   stopScanner();
   $("#view").innerHTML = VIEWS[view]();
   $("#view").dataset.view = view;
@@ -286,9 +409,14 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.go===(view==="kit"?"accueil":view)?"page":"false"));
   if(view==="accueil") tvPlay(); else clearTimeout(tvTimer);
   if(view==="calcul") calc();
+  if(view==="calcul"){ betonUI(); peintUI(); }
+  if(view==="panier") $("#view").insertAdjacentHTML("beforeend", listeLink());
+  favBadge();
   if(view==="panier") afterPay();
   if(view==="vendeur") initVendeur();
   window.scrollTo(0,0);
+  shownHash = location.hash;
+  if(pid!==null && byId[pid]) openProduct(pid, true);
 }
 
 /* ---------- calculateur ---------- */
@@ -519,21 +647,73 @@ function sendLocation(e){
   window.open(`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
 }
 
-/* ---------- fiche produit ---------- */
-function openProduct(id){
+/* ---------- fiche produit (vue plein écran, façon page article) ---------- */
+let sheetFocus = null;
+function sheetRemove(){
+  const s = $(".sheet"); if(!s) return;
+  s.remove(); document.body.classList.remove("sheet-on");
+  if(sheetFocus && document.contains(sheetFocus)) sheetFocus.focus({preventScroll:true});
+  sheetFocus = null;
+}
+// Fermeture : on revient dans l'historique si la fiche y a mis une entrée (bouton retour du téléphone)
+function sheetClose(){
+  if(history.state && history.state.sheet) history.back();
+  else { if(location.hash.startsWith("#p=")){ history.replaceState(null, "", "#catalogue"); shownHash = "#catalogue"; } sheetRemove(); } // ouverte par un lien direct
+}
+/* ---------- partage (natif sur téléphone, sinon liens) ---------- */
+const siteUrl = h => location.href.split("#")[0] + h;
+function shareBlock(title, text, url, label){
+  const full = text + "\n" + url, l = (cls, href, k, txt) => `<a class="shr-b${cls}" href="${esc(href)}" target="_blank" rel="noopener">${ico(k)}<span>${txt}</span></a>`;
+  return `<div class="shr">${"share" in navigator ? `<button class="btn ghost shr-n" data-share="1" data-st="${esc(title)}" data-sx="${esc(text)}" data-su="${esc(url)}">${ico("share")}${esc(label)}</button>` : ""}
+    <div class="shr-l" role="group" aria-label="${esc(label)}">${l("", "https://wa.me/?text="+encodeURIComponent(full), "wa", "WhatsApp")}${l("", "https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url), "fb", "Facebook")}${l(" mob", "fb-messenger://share/?link="+encodeURIComponent(url), "msg", "Messenger")}${l("", "mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(full), "mail", "E-mail")}<button class="shr-b" data-copy="${esc(url)}">${ico("link")}<span>Copier le lien</span></button></div></div>`;
+}
+document.addEventListener("click", e=>{
+  const n = e.target.closest("[data-share]");
+  if(n) navigator.share({title:n.dataset.st, text:n.dataset.sx, url:n.dataset.su}).catch(()=>{});
+  const c = e.target.closest("[data-copy]");
+  if(c){ const u = c.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(()=>toast("Lien copié"), ()=>window.prompt("Copiez ce lien :", u)); }
+});
+window.addEventListener("popstate", sheetRemove);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && $(".sheet") && !e.target.closest(".hsearch")) sheetClose(); });
+function openProduct(id, fromHash){
   const p = byId[id]; if(!p) return;
-  const s = document.createElement("div"); s.className="sheet"; s.setAttribute("role","dialog"); s.setAttribute("aria-label",p.name);
-  s.innerHTML = `<div class="in">${p.img?`<img src="${esc(p.img)}" alt="">`:`<div style="font-size:72px;text-align:center">${CAT_ICON[p.cat]||"📦"}</div>`}
-    <p class="muted" style="margin:12px 0 4px">${esc(p.cat)}</p><h2 style="margin:0 0 8px">${esc(p.name)}</h2>
-    <div class="price" style="font-size:26px">${eur(p.price)}${per(p)}</div>
-    ${p.unit?`<p class="muted">Vendu au ${p.unit==="kg"?"kilo":esc(p.unit)} : chaque « + » ajoute 1 ${esc(p.unit)} au panier.</p>`:""}
-    ${hasPack(p)?`<p><b>${packTxt(p)}</b> <span class="muted">au lieu de ${eur(p.price*p.pack.n)} : prix appliqué automatiquement à chaque lot de ${Number(p.pack.n)}.</span></p>`:""}
-    <p class="muted">${p.demande?"Sur demande uniquement : contactez le magasin pour les disponibilités":p.stock?"En stock · retrait gratuit à Sada":"Épuisé pour le moment"}</p>
-    ${p.demande?locForm(p):""}
-    <div class="actions">${p.demande?`<a class="btn ghost" href="${telHref()}">Appeler le ${esc(CFG.phone)}</a>`:p.stock?`<button class="btn" data-add="${esc(p.id)}" data-close="1">Ajouter au panier</button>${hasPack(p)?`<button class="btn" data-add="${esc(p.id)}" data-n="${Number(p.pack.n)}" data-close="1">Ajouter ${Number(p.pack.n)} (${eur(p.pack.price)})</button>`:""}`:`<a class="btn" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent("Bonjour, quand aurez-vous à nouveau : "+p.name+" ?")}" target="_blank" rel="noopener">Me prévenir</a>`}
-    <button class="btn ghost" data-close="1">Fermer</button></div></div>`;
-  s.addEventListener("click", ev=>{ if(ev.target===s || ev.target.closest("[data-close]")) setTimeout(()=>s.remove(),0); });
-  document.body.appendChild(s);
+  let s = $(".sheet");
+  if(!s){
+    sheetFocus = document.activeElement;
+    s = document.createElement("div"); s.className="sheet"; s.setAttribute("role","dialog"); s.setAttribute("aria-modal","true");
+    s.addEventListener("click", ev=>{ if(ev.target.closest("[data-close]")) setTimeout(sheetClose,0); });
+    document.body.appendChild(s); document.body.classList.add("sheet-on");
+    if(!fromHash) history.pushState({sheet:1}, "", "#p="+encodeURIComponent(id));
+  } else if(!fromHash) history.replaceState(history.state, "", "#p="+encodeURIComponent(id));
+  s.setAttribute("aria-label", p.name);
+  const stk = p.demande ? `<span class="stk dem">Sur demande</span>` : p.stock ? `<span class="stk">En stock</span>` : `<span class="stk off">Épuisé</span>`;
+  const sim = CATALOG.filter(x=>x.cat===p.cat && x!==p).sort((a,b)=>(b.stock-a.stock)||(!!b.img-!!a.img)).slice(0,4);
+  const buy = p.demande ? `<a class="btn" href="${telHref()}">${ico("phone")}Appeler le ${esc(CFG.phone)}</a>`
+    : p.stock ? `<button class="btn" data-add="${esc(p.id)}" data-close="1">${ico("cart")}Ajouter au panier</button>${hasPack(p)?`<button class="btn dark" data-add="${esc(p.id)}" data-n="${Number(p.pack.n)}" data-close="1">Ajouter ${Number(p.pack.n)} (${eur(p.pack.price)})</button>`:""}`
+    : `<a class="btn" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent("Bonjour, quand aurez-vous à nouveau : "+p.name+" ?")}" target="_blank" rel="noopener">${ico("chat")}Me prévenir</a>`;
+  s.innerHTML = `<div class="sh-top"><button class="sh-bk" data-close="1" aria-label="Retour">←</button>
+    <nav class="sh-ar" aria-label="Fil d'Ariane"><a href="#catalogue" data-rayon="Tous" data-close="1">Catalogue</a><span aria-hidden="true">›</span><a href="#catalogue" data-rayon="${esc(p.cat)}" data-close="1">${esc(p.cat)}</a></nav>
+    <button class="sh-x" data-close="1" aria-label="Fermer">×</button></div>
+  <div class="sh-sc"><div class="in">
+    <div class="sh-img">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" data-ico="${CAT_ICON[p.cat]||"📦"}">`:`<span class="ico">${CAT_ICON[p.cat]||"📦"}</span>`}</div>
+    <div class="sh-bd">
+      <p class="ct">${esc(p.cat)}</p><h2 class="sh-t">${esc(p.name)}</h2>
+      <p class="sh-bg">${isNew(p)?`<span class="new">Nouveau</span>`:""}${stk}</p>
+      <div class="sh-pr"><div class="price sh-p">${eur(p.price)}${p.unit?`<small>${per(p)}</small>`:""}</div>
+        ${hasPack(p)?`<p class="sh-lot"><b>${packTxt(p)}</b> <span class="muted">au lieu de ${eur(p.price*p.pack.n)} : prix appliqué automatiquement à chaque lot de ${Number(p.pack.n)}.</span></p>`:""}
+        ${p.unit?`<p class="muted sh-u">Vendu au ${p.unit==="kg"?"kilo":esc(p.unit)} : chaque « + » ajoute 1 ${esc(p.unit)} au panier.</p>`:""}
+        ${p.caution?`<p class="sh-u"><b>Caution : ${eur(p.caution)}</b> <span class="muted">(pièce d'identité au retrait)</span></p>`:""}
+        <p class="muted sh-u">${p.demande?"Contactez le magasin pour les disponibilités.":p.stock?"Disponible au magasin de Sada.":"Épuisé pour le moment : demandez à être prévenu du retour."}</p></div>
+      <div class="actions sh-buy">${buy}</div>
+      <ul class="sh-re"><li>${ico("pin")}<span><b>Retrait gratuit à Sada</b><small>Au magasin, aux heures d'ouverture</small></span></li><li>${ico("lock")}<span><b>Paiement carte ou au retrait</b><small>Paiement en ligne sécurisé</small></span></li></ul>
+      ${p.demande?locForm(p):""}
+      <div class="sh-more"><a class="btn light" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(`Bonjour VECTEURDIST, une question sur : ${p.name} (${eur(p.price)}${p.unit?" / "+p.unit:""})`)}" target="_blank" rel="noopener">${ico("chat")}Une question sur ce produit ?</a>${favBtn(p.id)}</div>
+      ${shareBlock(p.name, `${p.name} – ${eur(p.price)}${p.unit?" / "+p.unit:""} chez VECTEURDIST à Sada`, siteUrl("#p="+encodeURIComponent(p.id)), "Partager")}
+    </div></div>
+    ${sim.length?`<section class="sh-sim"><h3>Dans le même rayon</h3><div class="sh-sg">${sim.map(x=>`<button class="sh-c" data-open="${esc(x.id)}"><span class="ph">${thumb(x)}</span><span class="nm">${esc(x.name)}</span><b class="price">${eur(x.price)}${x.unit?`<small>${per(x)}</small>`:""}</b></button>`).join("")}</div></section>`:""}
+  </div>`;
+  s.querySelector(".sh-sc").scrollTop = 0;
+  s.tabIndex = -1; s.focus({preventScroll:true}); // focus dans la fiche (lecteurs d'écran, Échap) sans anneau sur un bouton
 }
 
 /* ---------- événements ---------- */
@@ -542,7 +722,7 @@ document.addEventListener("click", e=>{
   if(!t) return;
   if(t.dataset.install){ if(installEvt){ installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt=null; render(); }); } return; }
   // Rayon depuis l'accueil ou le menu : ouvre le catalogue filtré
-  if(t.dataset.rayon){ e.preventDefault(); state.cat=t.dataset.rayon; state.q=""; if(location.hash==="#catalogue") render(); else location.hash="catalogue"; }
+  if(t.dataset.rayon){ e.preventDefault(); state.cat=t.dataset.rayon; state.q=""; if($(".sheet")){ sheetRemove(); shownHash=null; } if(location.hash==="#catalogue") render(); else location.hash="catalogue"; }
   else if(t.dataset.add){ addToCart(t.dataset.add, +t.dataset.n||1); toast("Ajouté au panier"); }
   else if(t.dataset.open){ openProduct(t.dataset.open); }
   else if(t.dataset.cat){ state.cat=t.dataset.cat; render(); }
@@ -553,15 +733,137 @@ document.addEventListener("click", e=>{
   else if(t.id==="kAdd"){ const id = t.dataset.clips==="2"?KIT_IDS[1]:KIT_IDS[0]; addToCart(id, +t.dataset.n||1); addToCart(KIT_IDS[2],1); toast("Ajouté au panier"); }
 });
 document.addEventListener("input", e=>{
-  // Recherche de l'en-tête : filtre le catalogue en direct (le champ reste hors de #view, il garde le focus)
-  if(e.target.closest(".hsearch")){ state.q=e.target.value; state.cat="Tous"; document.querySelectorAll(".hsearch input").forEach(i=>{ if(i!==e.target) i.value=state.q; }); if(location.hash==="#catalogue") render(); else location.hash="catalogue"; }
+  // Recherche de l'en-tête : filtre le catalogue en direct s'il est affiché (le champ reste hors de #view, il garde le focus),
+  // sinon propose des suggestions ; Entrée ouvre le catalogue filtré
+  if(e.target.closest(".hsearch")){ state.q=e.target.value; state.cat="Tous"; document.querySelectorAll(".hsearch input").forEach(i=>{ if(i!==e.target) i.value=state.q; }); if(location.hash==="#catalogue") render(); sugShow(e.target); }
   if(["kS","kF","kJ"].includes(e.target.id)) calc();
   if(e.target.id==="lDays"){ const p=byId[e.target.form.dataset.id], d=parseInt(e.target.value,10); $("#lTotal").textContent = d>=1 ? eur(p.price*d) : "—"; }
 });
 document.addEventListener("change", e=>{ if(["kF","kJ"].includes(e.target.id)) calc(); });
 document.addEventListener("submit", e=>{ if(e.target.id==="checkout") checkout(e); if(e.target.id==="locForm") sendLocation(e); if(e.target.id==="calc") e.preventDefault();
   if(e.target.classList.contains("hsearch")){ e.preventDefault(); const i=e.target.querySelector("input"); i.blur(); if(location.hash!=="#catalogue") location.hash="catalogue"; } });
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", ()=>{ if(location.hash!==shownHash || location.hash.startsWith("#p=")) render(); });
+
+/* ---------- liste de courses (sans compte, gardée sur le téléphone) ---------- */
+function listeGet(){ try{ const a = JSON.parse(localStorage.getItem("vd_liste")||"[]"); return Array.isArray(a) ? a.filter(x=>typeof x==="string") : []; }catch(_){ return []; } }
+function listeSet(a){ let ok=true; try{ localStorage.setItem("vd_liste", JSON.stringify(a)); }catch(_){ ok=false; } favBadge(); return ok; }
+// Re-rend la vue sans remonter en haut de page
+function renderStay(){ const y=scrollY; render(); scrollTo(0,y); }
+const listeItems = () => listeGet().map(id=>byId[id]).filter(Boolean);
+function favBadge(){
+  const n = CATALOG.length ? listeItems().length : listeGet().length, b = $("#favN");
+  if(!b) return;
+  b.textContent = n; b.hidden = n===0;
+  b.parentNode.setAttribute("aria-label", n ? `Ma liste de courses, ${n} article${n>1?"s":""}` : "Ma liste de courses");
+}
+const favHeart = p => { const on = listeGet().includes(p.id); return `<button class="pfav fav" data-fav="${esc(p.id)}" aria-pressed="${on}" aria-label="${on?"Retirer de":"Ajouter à"} ma liste : ${esc(p.name)}">${ico("heart")}</button>`; };
+const favBtn = id => { const on = listeGet().includes(id); return `<button class="btn ghost fav" data-fav="${esc(id)}" aria-pressed="${on}">${ico("heart")}<span>${on?"Dans ma liste":"Ajouter à ma liste"}</span></button>`; };
+function listeLink(){
+  const n = listeItems().length;
+  return `<a class="svc lnk" href="#liste"><span class="ic">${ico("heart")}</span><span><b>Ma liste de courses${n?` (${n})`:""}</b><small>${n?"Vos articles gardés pour plus tard":"Gardez des articles pour plus tard avec le bouton « Ajouter à ma liste » de leur fiche"}</small></span></a>`;
+}
+
+/* ---------- suggestions de recherche (en-tête) ---------- */
+document.querySelectorAll(".hsearch").forEach((f,k)=>{
+  const i = f.querySelector("input"), ul = document.createElement("ul");
+  ul.id = "sug"+k; ul.className = "sug"; ul.hidden = true;
+  ul.setAttribute("role","listbox"); ul.setAttribute("aria-label","Suggestions d'articles");
+  f.appendChild(ul);
+  Object.entries({role:"combobox", "aria-autocomplete":"list", "aria-controls":ul.id, "aria-expanded":"false", autocomplete:"off"}).forEach(([a,v])=>i.setAttribute(a,v));
+  ul.addEventListener("mousedown", e=>e.preventDefault()); // garde le focus dans le champ pendant le clic
+});
+function sugShow(i){
+  const ul = i.form.querySelector(".sug"), q = i.value.trim();
+  const hits = q.length<2 ? [] : CATALOG.filter(p=>matchQ(p,q)).sort((a,b)=>(b.stock-a.stock)||(!!b.img-!!a.img)).slice(0,5);
+  ul.innerHTML = hits.map((p,n)=>`<li role="option" id="${ul.id}-${n}" data-sug="${esc(p.id)}" aria-selected="false">${thumb(p)}<span class="sg-n">${hilite(p.name,q)}</span><b>${eur(p.price)}${per(p)}</b></li>`).join("");
+  ul.hidden = !hits.length;
+  i.setAttribute("aria-expanded", String(!!hits.length)); i.removeAttribute("aria-activedescendant");
+}
+function sugClose(){
+  document.querySelectorAll(".sug").forEach(ul=>{ ul.hidden = true; const i = ul.parentNode.querySelector("input"); i.setAttribute("aria-expanded","false"); i.removeAttribute("aria-activedescendant"); });
+}
+function sugPick(id){ sugClose(); if(document.activeElement) document.activeElement.blur(); openProduct(id); }
+document.addEventListener("keydown", e=>{
+  const i = e.target; if(i.tagName!=="INPUT" || !i.closest(".hsearch")) return;
+  const ul = i.form.querySelector(".sug"), opts = [...ul.querySelectorAll("[role=option]")];
+  if(e.key==="Escape"){ if(!ul.hidden){ e.preventDefault(); sugClose(); } return; } // sans vider le champ
+  if(e.key==="ArrowDown" && ul.hidden){ sugShow(i); return; }
+  if(ul.hidden || !opts.length) return;
+  let n = opts.findIndex(o=>o.getAttribute("aria-selected")==="true");
+  if(e.key==="ArrowDown" || e.key==="ArrowUp"){
+    e.preventDefault();
+    n = e.key==="ArrowDown" ? (n+1)%opts.length : (n<=0 ? opts.length : n)-1;
+    opts.forEach((o,k)=>o.setAttribute("aria-selected", String(k===n)));
+    i.setAttribute("aria-activedescendant", opts[n].id);
+  } else if(e.key==="Enter" && n>=0){ e.preventDefault(); sugPick(opts[n].dataset.sug); }
+});
+document.addEventListener("focusin", e=>{ if(e.target.tagName==="INPUT" && e.target.closest(".hsearch")) sugShow(e.target); });
+document.addEventListener("focusout", e=>{ const f = e.target.closest && e.target.closest(".hsearch"); if(f && !(e.relatedTarget && f.contains(e.relatedTarget))) sugClose(); });
+
+/* ---------- calculateurs béton et peinture ---------- */
+const num = id => Math.max(0, parseFloat($(id).value)||0);
+const m3 = x => x.toLocaleString("fr-FR",{maximumFractionDigits:2})+" m³";
+const litresTxt = l => l.toLocaleString("fr-FR")+" L";
+const waDevis = txt => `<a class="btn block" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent("Bonjour VECTEURDIST, je souhaite un devis : "+txt)}" target="_blank" rel="noopener">${ico("chat")}Demander un devis sur WhatsApp</a>`;
+const enVente = re => CATALOG.filter(p=>p.stock && !p.demande && re.test(p.name));
+function betonUI(){
+  const type = $("#bT").value, sac = +$("#bS").value;
+  const vol = num("#bV") || num("#bL")*num("#bW")*num("#bE")/100, r = betonCalc(vol, type, sac);
+  $("#bRes").innerHTML = `<div><b>${r.sacs}</b><span>sacs de ciment de ${sac} kg (marge 5 % incluse)</span></div><div><b>${m3(vol)}</b><span>${type==="mortier"?"de mortier":"de béton"}</span></div>
+    <div><b>${m3(r.sable)}</b><span>de sable (indicatif)</span></div><div><b>${r.gravier?m3(r.gravier):"—"}</b><span>${r.gravier?"de gravier (indicatif)":"pas de gravier pour un mortier"}</span></div>`;
+  // Ciment proposé seulement s'il est au catalogue dans la taille de sac choisie (ex. « Ciment … sac de 25 kg »)
+  const p = enVente(/ciment/i).find(p=>+((/(\d+)\s?kg/i.exec(p.name)||[])[1])===sac);
+  $("#bAct").innerHTML = !r.sacs ? "" : p
+    ? `<button class="btn block" data-add="${esc(p.id)}" data-n="${r.sacs}">${ico("cart")}Ajouter ${r.sacs} sacs au panier (${eur(linePrice(p,r.sacs))})</button>`
+    : waDevis(`${BETON[type].nom}, ${m3(vol)} : ${r.sacs} sacs de ciment de ${sac} kg, environ ${m3(r.sable)} de sable${r.gravier?` et ${m3(r.gravier)} de gravier`:""}.`);
+}
+function peintUI(){
+  const m2 = num("#pS") || Math.max(0, num("#pL")*num("#pH") - num("#pO"));
+  const couches = +$("#pC").value, r = peintureCalc(m2, couches, num("#pR"));
+  const nPots = r.pots.reduce((s,x)=>s+x.n,0), potsTxt = r.pots.map(x=>`${x.n} × ${litresTxt(x.litres)}`).join(" + ");
+  $("#pRes").innerHTML = `<div><b>${litresTxt(r.litres)}</b><span>de peinture à prévoir</span></div><div><b>${m2.toLocaleString("fr-FR",{maximumFractionDigits:2})} m²</b><span>à peindre</span></div>
+    <div><b>${nPots}</b><span>pot${nPots>1?"s":""} conseillé${nPots>1?"s":""}</span></div><div><b>${couches}</b><span>couche${couches>1?"s":""}</span></div>`;
+  $("#pPots").textContent = r.litres ? `Pots conseillés : ${potsTxt} (${litresTxt(r.pots.reduce((s,x)=>s+x.n*x.litres,0))}), le moins de pots possible.` : m2 ? "Indiquez le rendement (m² par litre)." : "Indiquez la surface à peindre.";
+  // Pot proposé seulement si une peinture du catalogue indique ce volume dans son nom (ex. « Peinture … pot de 10 L »)
+  const potL = p => +(((/(\d+(?:[.,]\d+)?)\s?(?:l|litres?)\b/i.exec(p.name)||[])[1]||"").replace(",","."));
+  const found = r.pots.map(x=>({...x, p: enVente(/peinture/i).find(p=>potL(p)===x.litres)}));
+  $("#pAct").innerHTML = !r.litres ? "" : found.filter(x=>x.p).map(x=>`<button class="btn block" data-add="${esc(x.p.id)}" data-n="${x.n}">${ico("cart")}Ajouter ${x.n} × ${esc(x.p.name)} au panier</button>`).join("")
+    + (found.some(x=>!x.p) ? waDevis(`peinture pour ${m2.toLocaleString("fr-FR")} m², ${couches} couche(s), environ ${litresTxt(r.litres)} (${potsTxt}).`) : "");
+}
+
+/* ---------- événements des nouvelles fonctions ---------- */
+document.addEventListener("click", e=>{
+  const o = e.target.closest("[data-sug]");
+  if(o){ sugPick(o.dataset.sug); return; }
+  if(!e.target.closest(".hsearch")) sugClose();
+  const t = e.target.closest("[data-fav],[data-favrm],[data-favall],[data-calc]");
+  if(!t) return;
+  if(t.dataset.fav){
+    const id = t.dataset.fav, a = listeGet(), on = !a.includes(id);
+    if(!listeSet(on ? a.concat(id) : a.filter(x=>x!==id))){ toast("Impossible d'enregistrer la liste sur ce téléphone"); return; }
+    // Met à jour tous les cœurs de cet article affichés (carte et fiche)
+    document.querySelectorAll("[data-fav]").forEach(b=>{ if(b.dataset.fav!==id) return; b.setAttribute("aria-pressed", String(on)); const sp=b.querySelector("span");
+      if(sp) sp.textContent = on ? "Dans ma liste" : "Ajouter à ma liste"; else b.setAttribute("aria-label", (on?"Retirer de":"Ajouter à")+" ma liste : "+((byId[id]||{}).name||"")); });
+    toast(on ? "Ajouté à ma liste" : "Retiré de ma liste");
+    if(location.hash==="#liste") renderStay();
+  } else if(t.dataset.favrm){ listeSet(listeGet().filter(x=>x!==t.dataset.favrm)); renderStay(); }
+  else if(t.dataset.favall){
+    const c = cart(), ok = listeItems().filter(p=>p.stock && !p.demande && !c[p.id]);
+    ok.forEach(p=>addToCart(p.id,1));
+    toast(ok.length ? `${ok.length} article${ok.length>1?"s":""} mis au panier` : "Déjà au panier");
+  } else if(t.dataset.calc){
+    state.calc = t.dataset.calc;
+    document.querySelectorAll("[data-calc]").forEach(b=>{ b.setAttribute("aria-pressed", String(b===t)); $("#"+b.getAttribute("aria-controls")).hidden = b!==t; });
+  }
+});
+["input","change"].forEach(ev=>document.addEventListener(ev, e=>{
+  const id = e.target.id;
+  if(/^b[TLWEVS]$/.test(id)) betonUI();
+  if(/^p[LHOSCR]$/.test(id)) peintUI();
+  if(id==="sortSel" && ev==="change"){ state.sort = e.target.value; renderStay(); $("#sortSel").focus(); }
+}));
+document.addEventListener("submit", e=>{ if(e.target.id==="bForm" || e.target.id==="pForm") e.preventDefault(); if(e.target.classList.contains("hsearch")) sugClose(); });
+favBadge();
 
 /* ---------- bande défilante en haut : articles en stock avec photo et prix ---------- */
 function ticker(){

@@ -19,10 +19,10 @@ const HOURS = [["Lundi","8h–12h · 14h–17h"],["Mardi","8h–12h · 14h–17h
 const $ = (s, el=document) => el.querySelector(s);
 const eur = n => (Number(n)||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 // Articles vendus au poids (champ "unit" du catalogue, ex. "kg") : prix affiché « / kg », quantité = nombre de kg
-const per = p => p.unit ? ` / ${p.unit}` : "";
+const per = p => p.unit ? ` / ${esc(p.unit)}` : "";
 // Prix par lot (champ "pack" du catalogue, ex. {"n":10,"price":25}) : chaque lot complet au prix du lot, le reste à l'unité
 const hasPack = p => !!(p.pack && p.pack.n >= 2 && p.pack.price > 0);
-const packTxt = p => hasPack(p) ? `${eur(p.pack.price)} les ${p.pack.n}` : "";
+const packTxt = p => hasPack(p) ? `${eur(p.pack.price)} les ${Number(p.pack.n)}` : "";
 const linePrice = (p, q) => hasPack(p)
   ? (Math.floor(q/p.pack.n)*Math.round(p.pack.price*100) + (q%p.pack.n)*Math.round(p.price*100))/100
   : p.price*q;
@@ -321,6 +321,8 @@ async function checkout(e){
       const j = await r.json();
       if(!r.ok || !j.url) throw new Error(j.error||"Paiement indisponible");
       try{ localStorage.setItem("vd_pending", JSON.stringify({ref:j.reference, total:j.total||cartTotal(), date:Date.now(), lines:lines.map(l=>`${l.q} × ${l.p.name}`)})); }catch(_){}
+      // Ne suivre que la page de paiement SumUp
+      if(new URL(j.url).protocol!=="https:" || !/(^|\.)sumup\.com$/.test(new URL(j.url).hostname)) throw new Error("URL de paiement invalide");
       location.href = j.url;
     }catch(err){ toast("Paiement indisponible, réessayez ou payez au retrait"); if(btn){btn.disabled=false; btn.textContent="Commander avec obligation de paiement";} }
     return;
@@ -455,15 +457,18 @@ async function checkRef(ref){
       ${ret?`<p class="warn">⚠️ Déjà marquée comme retirée le ${esc(new Date(ret).toLocaleString("fr-FR"))}. Vérifiez avant de remettre quoi que ce soit.</p>`:`<p class="muted">Paiement confirmé par SumUp. Remettez uniquement les articles listés ici (pas ceux affichés sur le téléphone du client). Marquez le retrait avant de remettre.</p>`}
       <button class="btn block" id="vDone" ${ret?"disabled":""}>Marquer comme retirée</button></div>`;
     const b = $("#vDone"); if(b) b.addEventListener("click", async ()=>{
-      const r=getRetires(); r[ref]=Date.now(); try{ localStorage.setItem("vd_retires", JSON.stringify(r)); }catch(_){} b.disabled=true; b.textContent="Retrait enregistré ✔";
+      b.disabled=true; b.textContent="Enregistrement…";
       // Enregistré aussi sur le serveur, pour les autres téléphones vendeur
       let key=""; try{ key=localStorage.getItem("vd_staff")||""; }catch(_){}
       if(!key) key=(prompt("Code vendeur (une seule fois sur ce téléphone)")||"").trim();
       try{ const x=await fetch(CFG.checkoutApi.replace(/\/?$/,"/")+"retrait",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,key})}); const k=await x.json();
         if(!x.ok) throw new Error(k.error||"Erreur serveur");
         try{ localStorage.setItem("vd_staff",key); }catch(_){}
+        // Retrait noté seulement après la confirmation du serveur
+        const r=getRetires(); r[ref]=Date.now(); try{ localStorage.setItem("vd_retires", JSON.stringify(r)); }catch(_){}
+        b.textContent="Retrait enregistré ✔";
         if(k.deja){ b.textContent="⚠️ Déjà retirée le "+new Date(k.retire).toLocaleString("fr-FR"); toast("Attention : commande déjà retirée"); }
-      }catch(err){ if(/vendeur/.test(err.message)) try{ localStorage.removeItem("vd_staff"); }catch(_){} toast("Retrait non enregistré sur le serveur : "+err.message); }
+      }catch(err){ if(/vendeur/.test(err.message)) try{ localStorage.removeItem("vd_staff"); }catch(_){} b.disabled=false; b.textContent="⚠️ NON enregistré : réessayer"; out.insertAdjacentHTML("beforeend",`<p class="warn">Retrait NON enregistré : ${esc(err.message)}</p>`); }
     });
   } else if(st==="REFUNDED"){
     // Paiement remboursé chez SumUp : la commande ne doit plus être remise
@@ -522,10 +527,10 @@ function openProduct(id){
     <p class="muted" style="margin:12px 0 4px">${esc(p.cat)}</p><h2 style="margin:0 0 8px">${esc(p.name)}</h2>
     <div class="price" style="font-size:26px">${eur(p.price)}${per(p)}</div>
     ${p.unit?`<p class="muted">Vendu au ${p.unit==="kg"?"kilo":esc(p.unit)} : chaque « + » ajoute 1 ${esc(p.unit)} au panier.</p>`:""}
-    ${hasPack(p)?`<p><b>${packTxt(p)}</b> <span class="muted">au lieu de ${eur(p.price*p.pack.n)} : prix appliqué automatiquement à chaque lot de ${p.pack.n}.</span></p>`:""}
+    ${hasPack(p)?`<p><b>${packTxt(p)}</b> <span class="muted">au lieu de ${eur(p.price*p.pack.n)} : prix appliqué automatiquement à chaque lot de ${Number(p.pack.n)}.</span></p>`:""}
     <p class="muted">${p.demande?"Sur demande uniquement : contactez le magasin pour les disponibilités":p.stock?"En stock · retrait gratuit à Sada":"Épuisé pour le moment"}</p>
     ${p.demande?locForm(p):""}
-    <div class="actions">${p.demande?`<a class="btn ghost" href="${telHref()}">Appeler le ${esc(CFG.phone)}</a>`:p.stock?`<button class="btn" data-add="${esc(p.id)}" data-close="1">Ajouter au panier</button>${hasPack(p)?`<button class="btn" data-add="${esc(p.id)}" data-n="${p.pack.n}" data-close="1">Ajouter ${p.pack.n} (${eur(p.pack.price)})</button>`:""}`:`<a class="btn" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent("Bonjour, quand aurez-vous à nouveau : "+p.name+" ?")}" target="_blank" rel="noopener">Me prévenir</a>`}
+    <div class="actions">${p.demande?`<a class="btn ghost" href="${telHref()}">Appeler le ${esc(CFG.phone)}</a>`:p.stock?`<button class="btn" data-add="${esc(p.id)}" data-close="1">Ajouter au panier</button>${hasPack(p)?`<button class="btn" data-add="${esc(p.id)}" data-n="${Number(p.pack.n)}" data-close="1">Ajouter ${Number(p.pack.n)} (${eur(p.pack.price)})</button>`:""}`:`<a class="btn" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent("Bonjour, quand aurez-vous à nouveau : "+p.name+" ?")}" target="_blank" rel="noopener">Me prévenir</a>`}
     <button class="btn ghost" data-close="1">Fermer</button></div></div>`;
   s.addEventListener("click", ev=>{ if(ev.target===s || ev.target.closest("[data-close]")) setTimeout(()=>s.remove(),0); });
   document.body.appendChild(s);

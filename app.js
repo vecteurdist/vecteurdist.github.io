@@ -613,6 +613,8 @@ async function checkRef(ref){
 }
 
 /* ---------- fiche de location (articles sur demande) ---------- */
+// p.duree : prix forfaitaire pour N jours (ex. 60 € les 10 jours) ; sinon p.price est un prix par jour
+const locPrix = (p,d) => p.price*Math.ceil(d/(p.duree||1));
 function locForm(p){
   const today = new Date().toLocaleDateString("en-CA");
   return `<form class="form" id="locForm" data-id="${esc(p.id)}" novalidate>
@@ -621,9 +623,9 @@ function locForm(p){
     <label>Téléphone<input id="lPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="06 39 …"></label>
     <label>Lieu du chantier<input id="lPlace" autocomplete="street-address" required placeholder="Commune, quartier"></label>
     <label>Date de début<input id="lDate" type="date" min="${today}" required></label>
-    <label>Nombre de jours<input id="lDays" type="number" min="1" max="60" step="1" value="1" inputmode="numeric" required></label>
+    <label>Nombre de jours<input id="lDays" type="number" min="1" max="60" step="1" value="${p.duree||1}" inputmode="numeric" required></label>
     <label>Remarque <span class="muted">(facultatif)</span><input id="lNote" maxlength="200"></label>
-    <p style="margin:2px 0"><b>Montant estimé${p.caution?" (hors caution)":""} : <span id="lTotal">${eur(p.price)}</span></b></p>
+    <p style="margin:2px 0"><b>Montant estimé${p.caution?" (hors caution)":""} : <span id="lTotal">${eur(p.price)}</span>${p.duree?` <span class="muted">(${eur(p.price)} par période de ${p.duree} jours)</span>`:""}</b></p>
     ${p.caution?`<p style="margin:2px 0"><b>Caution : ${eur(p.caution)}</b>. Pièce d'identité à présenter au retrait.</p>`:""}
     <p class="warn" id="lErr" role="alert" hidden></p>
     <button class="btn" type="submit">Envoyer ma demande sur WhatsApp</button>
@@ -643,7 +645,7 @@ function sendLocation(e){
   err.textContent = bad; err.hidden = !bad;
   if(bad) return;
   const msg = [`Bonjour, demande de location : ${p.name}`, `Nom : ${v("#lName")}`, `Téléphone : ${v("#lPhone")}`, `Lieu du chantier : ${v("#lPlace")}`,
-    `Début : ${new Date(v("#lDate")+"T12:00:00").toLocaleDateString("fr-FR")}`, `Durée : ${days} jour(s)`, `Montant estimé${p.caution?" (hors caution)":""} : ${eur(p.price*days)}`]
+    `Début : ${new Date(v("#lDate")+"T12:00:00").toLocaleDateString("fr-FR")}`, `Durée : ${days} jour(s)`, `Montant estimé${p.caution?" (hors caution)":""} : ${eur(locPrix(p,days))}`]
     .concat(p.caution?[`Caution : ${eur(p.caution)}, pièce d'identité présentée au retrait`]:[])
     .concat(v("#lNote")?[`Remarque : ${v("#lNote")}`]:[]).join("\n");
   window.open(`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
@@ -739,7 +741,7 @@ document.addEventListener("input", e=>{
   // sinon propose des suggestions ; Entrée ouvre le catalogue filtré
   if(e.target.closest(".hsearch")){ state.q=e.target.value; state.cat="Tous"; document.querySelectorAll(".hsearch input").forEach(i=>{ if(i!==e.target) i.value=state.q; }); if(location.hash==="#catalogue") render(); sugShow(e.target); }
   if(["kS","kF","kJ"].includes(e.target.id)) calc();
-  if(e.target.id==="lDays"){ const p=byId[e.target.form.dataset.id], d=parseInt(e.target.value,10); $("#lTotal").textContent = d>=1 ? eur(p.price*d) : "—"; }
+  if(e.target.id==="lDays"){ const p=byId[e.target.form.dataset.id], d=parseInt(e.target.value,10); $("#lTotal").textContent = d>=1 ? eur(locPrix(p,d)) : "—"; }
 });
 document.addEventListener("change", e=>{ if(["kF","kJ"].includes(e.target.id)) calc(); });
 document.addEventListener("submit", e=>{ if(e.target.id==="checkout") checkout(e); if(e.target.id==="locForm") sendLocation(e); if(e.target.id==="calc") e.preventDefault();

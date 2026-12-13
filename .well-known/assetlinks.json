@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.vecteurdist.app",
+        "sha256_cert_fingerprints": ["E7:07:1F:32:4E:F0:61:0C:4D:8F:FE:7F:CF:67:9A:2D:E3:0C:00:59:9D:81:EF:2C:24:D2:5B:AE:B1:1B:92:E6"]
+      }
+    }]

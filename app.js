@@ -95,7 +95,8 @@ function peintureCalc(m2, couches, rend){
 let CATALOG = [], byId = {}, state = {cat:"Tous", q:"", sort:"pert", calc:"carrelage"};
 // Invitation d'installation (Android/Chrome) gardée pour le bouton de la page « Installer l'appli »
 let installEvt = null;
-window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; if(location.hash==="#installer") render(); });
+const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; if(/^#(installer|accueil)?$/.test(location.hash)) render(); });
 window.addEventListener("appinstalled", ()=>{ installEvt = null; toast("Appli installée ✔"); });
 
 /* ---------- panier (stocké sur le téléphone) ---------- */
@@ -154,6 +155,7 @@ const VIEWS = {
           <ul class="trust"><li><b>${inStock}</b> articles en stock</li><li>Retrait <b>gratuit</b></li><li>Paiement <b>sécurisé</b></li></ul></div>
         ${tvSpots().length?`<div class="tvwrap"><div class="tv" id="tv" aria-roledescription="publicité"></div><div class="tvfoot"></div></div>`:hero.length===3?`<div class="pics">${hero.map(p=>`<button data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${thumb(p)}</button>`).join("")}</div>`:""}
       </section>
+      ${isApp()?"":`<section class="sec"><${installEvt?'button data-install="1"':'a href="#installer"'} class="svc appban"><span class="ic">${ico("Téléphonie")}</span><span><b>Installez l'appli VECTEURDIST</b><small>Gratuite, sans store : le magasin sur votre écran d'accueil en 10 secondes.</small></span></${installEvt?"button":"a"}></section>`}
       <section class="sec"><div class="sec-h"><h2>Nos rayons</h2><a href="#catalogue" data-rayon="Tous">Tout le catalogue</a></div>
         <div class="cats">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<a class="cat" href="#catalogue" data-rayon="${esc(c)}"><span class="ic">${ico(c)}</span><b>${esc(c)}</b><small>${n} article${n>1?"s":""}</small></a>`).join("")}</div></section>
       <section class="sec"><div class="sec-h"><h2>Offres du moment</h2></div>

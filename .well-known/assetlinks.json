@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.vecteurdist.app",
-        "sha256_cert_fingerprints": ["E7:07:1F:32:4E:F0:61:0C:4D:8F:FE:7F:CF:67:9A:2D:E3:0C:00:59:9D:81:EF:2C:24:D2:5B:AE:B1:1B:92:E6"]
+        "sha256_cert_fingerprints": ["E7:07:1F:32:4E:F0:61:0C:4D:8F:FE:7F:CF:67:9A:2D:E3:0C:00:59:9D:81:EF:2C:24:D2:5B:AE:B1:1B:92:E6", "11:55:22:0A:C8:9C:A6:DE:A9:DF:DD:E4:46:14:16:72:2A:F9:85:4B:9A:69:07:BD:83:1A:B7:05:04:58:03:56"]
       }
     }]

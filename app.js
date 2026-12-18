@@ -116,7 +116,7 @@ function badge(){ const n=cartCount(); $("#cartN").textContent=n; $("#cartN").hi
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),1800); }
 
 function thumb(p, cls=""){
-  return p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" class="${cls}" data-ico="${CAT_ICON[p.cat]||"📦"}">`
+  return p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" class="${cls}" data-ico="${CAT_ICON[p.cat]||"📦"}">`
                : `<span class="ico">${CAT_ICON[p.cat]||"📦"}</span>`;
 }
 // Nouveautés : les 8 premiers articles en stock de catalog.json (les nouveaux y sont ajoutés en tête)

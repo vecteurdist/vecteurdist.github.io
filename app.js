@@ -131,7 +131,8 @@ function card(p){
       ${p.demande ? `<button class="add alt" data-open="${esc(p.id)}" aria-label="Réserver ${esc(p.name)}">${ico("cal")}<span>Réserver</span></button>` : p.stock ? `<button class="add" data-add="${esc(p.id)}" aria-label="Ajouter ${esc(p.name)} au panier">${ico("cart")}<span>Ajouter</span></button>` : `<span class="add off" aria-hidden="true">Indisponible</span>`}</div></article>`;
 }
 const telHref = () => "tel:+262"+CFG.phone.replace(/\D/g,"").slice(1);
-const mapsHref = () => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.address);
+// trajet direct vers le point GPS du magasin (repère validé par Youssouf le 18/12/2026)
+const mapsHref = () => "https://www.google.com/maps/dir/?api=1&destination=-12.8466348,45.1012549";
 
 /* ---------- écrans ---------- */
 const VIEWS = {
@@ -286,7 +287,7 @@ const VIEWS = {
         <dt>E-mail</dt><dd style="word-break:break-all"><a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a></dd></dl>
         <div class="actions">
           <a class="btn" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
-          <a class="btn dark" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.address)}" target="_blank" rel="noopener">Itinéraire</a>
+          <a class="btn dark" href="${mapsHref()}" target="_blank" rel="noopener">Itinéraire</a>
         </div></div>
       <h2>Horaires</h2><div class="card"><dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${h[1]}</dd>`).join("")}</dl></div>
       <p class="muted" style="font-size:12.5px;margin-top:16px">VECTEURDIST SAS · RCS Mamoudzou 944 040 351 · <a href="#infos">Mentions légales, CGV et confidentialité</a></p>`;

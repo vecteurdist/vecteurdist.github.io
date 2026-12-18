@@ -619,6 +619,7 @@ function locForm(p){
   const today = new Date().toLocaleDateString("en-CA");
   return `<form class="form" id="locForm" data-id="${esc(p.id)}" novalidate>
     <h3 style="margin:8px 0 0">Fiche de location</h3>
+    <label>Matériel à louer <span class="muted">(choisissez dans la liste ci-dessous)</span><select id="lItem">${CATALOG.filter(x=>x.demande).map(x=>`<option value="${esc(x.id)}"${x.id===p.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
     <label>Nom et prénom<input id="lName" autocomplete="name" required></label>
     <label>Téléphone<input id="lPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="06 39 …"></label>
     <label>Lieu du chantier<input id="lPlace" autocomplete="street-address" required placeholder="Commune, quartier"></label>
@@ -743,7 +744,7 @@ document.addEventListener("input", e=>{
   if(["kS","kF","kJ"].includes(e.target.id)) calc();
   if(e.target.id==="lDays"){ const p=byId[e.target.form.dataset.id], d=parseInt(e.target.value,10); $("#lTotal").textContent = d>=1 ? eur(locPrix(p,d)) : "—"; }
 });
-document.addEventListener("change", e=>{ if(["kF","kJ"].includes(e.target.id)) calc(); });
+document.addEventListener("change", e=>{ if(["kF","kJ"].includes(e.target.id)) calc(); if(e.target.id==="lItem"){ history.replaceState(history.state, "", "#p="+encodeURIComponent(e.target.value)); openProduct(e.target.value); } });
 document.addEventListener("submit", e=>{ if(e.target.id==="checkout") checkout(e); if(e.target.id==="locForm") sendLocation(e); if(e.target.id==="calc") e.preventDefault();
   if(e.target.classList.contains("hsearch")){ e.preventDefault(); const i=e.target.querySelector("input"); i.blur(); if(location.hash!=="#catalogue") location.hash="catalogue"; } });
 window.addEventListener("hashchange", ()=>{ if(location.hash!==shownHash || location.hash.startsWith("#p=")) render(); });

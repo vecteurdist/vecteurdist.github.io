@@ -93,11 +93,12 @@ function peintureCalc(m2, couches, rend){
 }
 /* @pur-fin */
 let CATALOG = [], byId = {}, state = {cat:"Tous", q:"", sort:"pert", calc:"carrelage"};
-// Invitation d'installation (Android/Chrome) gardée pour le bouton de la page « Installer l'appli »
-let installEvt = null;
+const PLAY = "https://play.google.com/store/apps/details?id=com.vecteurdist.app";
+const BADGE = `<img src="google-play.png" alt="Disponible sur Google Play" width="646" height="250" style="display:block;width:190px;height:auto;margin-top:2px">`;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; if(/^#(installer|accueil)?$/.test(location.hash)) render(); });
-window.addEventListener("appinstalled", ()=>{ installEvt = null; toast("Appli installée ✔"); });
+// Pas d'invitation Chrome : elle installerait un raccourci en double de l'appli Google Play
+window.addEventListener("beforeinstallprompt", e=>e.preventDefault());
 
 /* ---------- panier (stocké sur le téléphone) ---------- */
 const store = {
@@ -156,7 +157,7 @@ const VIEWS = {
           <ul class="trust"><li><b>${inStock}</b> articles en stock</li><li>Retrait <b>gratuit</b></li><li>Paiement <b>sécurisé</b></li></ul></div>
         ${tvSpots().length?`<div class="tvwrap"><div class="tv" id="tv" aria-roledescription="publicité"></div><div class="tvfoot"></div></div>`:hero.length===3?`<div class="pics">${hero.map(p=>`<button data-open="${esc(p.id)}" aria-label="Voir ${esc(p.name)}">${thumb(p)}</button>`).join("")}</div>`:""}
       </section>
-      ${isApp()?"":`<section class="sec"><${installEvt?'button data-install="1"':'a href="#installer"'} class="svc appban"><span class="ic">${ico("Téléphonie")}</span><span><b>Installez l'appli VECTEURDIST</b><small>Gratuite, sans store : le magasin sur votre écran d'accueil en 10 secondes.</small></span></${installEvt?"button":"a"}></section>`}
+      ${isApp()?"":`<section class="sec"><a ${isIos()?'href="#installer"':`href="${PLAY}" target="_blank" rel="noopener"`} class="svc appban"><span class="ic">${ico("Téléphonie")}</span><span><b>${isIos()?"Installez l'appli VECTEURDIST":"L'appli VECTEURDIST est désormais sur le Play Store"}</b><small>${isIos()?"Gratuite : le magasin sur votre écran d'accueil en 10 secondes.":"Gratuite, pour téléphone Android."}</small>${isIos()?"":BADGE}</span></a></section>`}
       <section class="sec"><div class="sec-h"><h2>Nos rayons</h2><a href="#catalogue" data-rayon="Tous">Tout le catalogue</a></div>
         <div class="cats">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<a class="cat" href="#catalogue" data-rayon="${esc(c)}"><span class="ic">${ico(c)}</span><b>${esc(c)}</b><small>${n} article${n>1?"s":""}</small></a>`).join("")}</div></section>
       <section class="sec"><div class="sec-h"><h2>Offres du moment</h2></div>
@@ -293,20 +294,16 @@ const VIEWS = {
       <p class="muted" style="font-size:12.5px;margin-top:16px">VECTEURDIST SAS · RCS Mamoudzou 944 040 351 · <a href="#infos">Mentions légales, CGV et confidentialité</a></p>`;
   },
   installer(){
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const ios = isIos();
     const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    const android = `<div class="card step${!ios?" mine":""}"><h3>🤖 Android (Chrome)</h3><ol>
-        <li>Touchez le menu <b>⋮</b> en haut à droite.</li>
-        <li>Choisissez <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li>
-        <li>Confirmez : l'icône VECTEURDIST apparaît sur votre écran.</li></ol></div>`;
+    const android = `<div class="card step${!ios?" mine":""}"><h3>🤖 Android</h3><p>L'appli VECTEURDIST est désormais téléchargeable sur le Play Store.</p><a href="${PLAY}" target="_blank" rel="noopener">${BADGE}</a><p class="muted" style="font-size:11.5px">Google Play et le logo Google Play sont des marques de Google LLC.</p></div>`;
     const iphone = `<div class="card step${ios?" mine":""}"><h3>🍎 iPhone (Safari)</h3><ol>
         <li>Ouvrez cette page dans <b>Safari</b>.</li>
         <li>Touchez le bouton <b>Partager</b> <span aria-hidden="true">⬆️</span> en bas de l'écran.</li>
         <li>Choisissez <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li></ol></div>`;
     return `<h2>Installer l'appli VECTEURDIST</h2>
       ${installed?`<div class="card verdict ok"><div class="big">✅ Appli installée</div><p class="muted">Vous utilisez déjà l'appli VECTEURDIST. Bonnes commandes !</p></div>`:`
-      <p class="muted">Gratuite, sans passer par un store : l'appli s'ajoute en 10 secondes à l'écran d'accueil de votre téléphone.</p>
-      ${installEvt?`<button class="btn block" data-install="1" style="margin:6px 0 14px">📲 Installer l'appli</button>`:""}
+      <p class="muted">Gratuite : le magasin toujours à portée de main sur votre téléphone.</p>
       <div class="steps">${ios?iphone+android:android+iphone}</div>`}
       <div class="reas" style="margin-top:16px">
         <div class="re"><span class="ic">⚡</span><div><b>Commande rapide</b><small>Le catalogue et vos prix toujours à portée de main.</small></div></div>
@@ -724,9 +721,8 @@ function openProduct(id, fromHash){
 
 /* ---------- événements ---------- */
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-add],[data-open],[data-cat],[data-rayon],[data-inc],[data-dec],[data-go],[data-addall],[data-install],#kAdd");
+  const t = e.target.closest("[data-add],[data-open],[data-cat],[data-rayon],[data-inc],[data-dec],[data-go],[data-addall],#kAdd");
   if(!t) return;
-  if(t.dataset.install){ if(installEvt){ installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt=null; render(); }); } return; }
   // Rayon depuis l'accueil ou le menu : ouvre le catalogue filtré
   if(t.dataset.rayon){ e.preventDefault(); state.cat=t.dataset.rayon; state.q=""; if($(".sheet")){ sheetRemove(); shownHash=null; } if(location.hash==="#catalogue") render(); else location.hash="catalogue"; }
   else if(t.dataset.add){ addToCart(t.dataset.add, +t.dataset.n||1); toast("Ajouté au panier"); }

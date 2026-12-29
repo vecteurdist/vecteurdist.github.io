@@ -44,6 +44,27 @@ const ICO = {
 const ico = k => svg(ICO[k]||ICO.box);
 const KIT_IDS = ["clips-pour-croisillons-autonivelants-carrelage-joint-1-5-mm-sachet","clips-pour-croisillons-autonivelants-carrelage-joint-2-mm-sachet-de-100","pince-de-serrage-pour-croisillons-autonivelants","cales-de-carrelage-biseautees-rouges-sachet"];
 const HOURS = [["Lundi","8h–12h · 14h–17h"],["Mardi","8h–12h · 14h–17h"],["Mercredi","8h–12h · 14h–17h"],["Jeudi","8h–12h · 14h–17h"],["Vendredi","14h–17h"],["Samedi","8h–12h · 14h–17h"],["Dimanche","8h–12h"]];
+// Heure du magasin (Mayotte = UTC+3 toute l'année), quel que soit le réglage du téléphone : lire avec getUTC*
+const storeNow = () => new Date(Date.now()+3*3600e3);
+const dayIdx = d => (d.getUTCDay()+6)%7;
+function isOpen(d){
+  const min = d.getUTCHours()*60+d.getUTCMinutes(), m = (h,x)=>h*60+(+x||0);
+  return [...HOURS[dayIdx(d)][1].matchAll(/(\d+)h(\d*)–(\d+)h(\d*)/g)].some(r=>min>=m(+r[1],r[2]) && min<m(+r[3],r[4]));
+}
+const openTxt = () => "Aujourd'hui : "+(isOpen(storeNow())?"ouvert":"fermé");
+function hoursHtml(){
+  const idx = dayIdx(storeNow());
+  const marks = Array.from({length:12},(_,i)=>`<line x1="50" y1="8" x2="50" y2="${i%3?12:15}" transform="rotate(${i*30} 50 50)"/>`).join("");
+  return `<div class="hrow"><dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${h[1]}</dd>`).join("")}</dl>
+    <svg class="clock" viewBox="0 0 100 100" role="img" aria-label="Horloge à l'heure de Mayotte"><circle class="cf" cx="50" cy="50" r="46"/><g class="cm">${marks}</g>
+      <line class="ch" x1="50" y1="54" x2="50" y2="29"/><line class="cn" x1="50" y1="56" x2="50" y2="18"/><line class="cs" x1="50" y1="60" x2="50" y2="15"/><circle class="cc" cx="50" cy="50" r="3.2"/></svg></div>`;
+}
+function tickClock(){
+  const d = storeNow(), s = d.getUTCSeconds(), m = d.getUTCMinutes()+s/60, h = d.getUTCHours()%12+m/60;
+  document.querySelectorAll(".clock").forEach(c=>[[".ch",h*30],[".cn",m*6],[".cs",s*6]].forEach(([k,a])=>c.querySelector(k).setAttribute("transform",`rotate(${a} 50 50)`)));
+  const p = $(".today-pill"); if(p && p.textContent!==openTxt()) p.textContent = openTxt();
+}
+setInterval(tickClock, 1000);
 
 const $ = (s, el=document) => el.querySelector(s);
 const eur = n => (Number(n)||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
@@ -145,7 +166,6 @@ const VIEWS = {
     let sel = PRIO.map(id=>byId[id]).filter(p=>p&&p.stock&&p.img); sel = sel.concat(withImg.filter(p=>!sel.includes(p))).slice(0,8);
     const hero = ["brouette","enceinte-bluetooth-jbl","marteau-de-coffreur"].map(k=>withImg.find(p=>p.id.startsWith(k))).filter(Boolean);
     const counts = CATALOG.reduce((m,p)=>(m[p.cat]=(m[p.cat]||0)+1,m),{});
-    const idx = (new Date().getDay()+6)%7;
     const kitImg = kit.find(p=>p.img);
     const loc = CATALOG.find(p=>p.demande);
     const inStock = CATALOG.filter(p=>p.stock).length;
@@ -181,8 +201,8 @@ const VIEWS = {
       <section class="sec store">
         <div class="map"><div><span class="eyebrow">Le magasin</span><h3>VECTEURDIST Sada</h3><p>${esc(CFG.address)}</p></div>
           <div class="cta"><a class="btn dark" href="${mapsHref()}" target="_blank" rel="noopener">${ico("pin")}Itinéraire</a><a class="btn light" href="${telHref()}">${ico("phone")}Appeler</a></div></div>
-        <div class="card hbox"><div class="hhead"><h2>Horaires</h2><span class="today-pill">Aujourd'hui : ${esc(HOURS[idx][1])}</span></div>
-          <dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${h[1]}</dd>`).join("")}</dl></div>
+        <div class="card hbox"><div class="hhead"><h2>Horaires</h2><span class="today-pill">${openTxt()}</span></div>
+          ${hoursHtml()}</div>
       </section>
       <footer class="foot">
         <div class="f-brand"><span class="logo"><i>V</i>VECTEURDIST</span><p>Matériaux, outillage et high-tech à Sada (Mayotte).</p><p>VECTEURDIST SAS · RCS Mamoudzou 944 040 351</p></div>
@@ -280,7 +300,6 @@ const VIEWS = {
       <button class="btn block" id="kAdd">Ajouter les clips et la pince au panier</button>`;
   },
   magasin(){
-    const d = new Date().getDay(); const idx = (d+6)%7;
     return `<h2>Le magasin</h2>
       <div class="card"><dl class="kv">
         <dt>Adresse</dt><dd>${esc(CFG.address)}</dd>
@@ -290,7 +309,7 @@ const VIEWS = {
           <a class="btn" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn dark" href="${mapsHref()}" target="_blank" rel="noopener">Itinéraire</a>
         </div></div>
-      <h2>Horaires</h2><div class="card"><dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${h[1]}</dd>`).join("")}</dl></div>
+      <h2>Horaires</h2><div class="card">${hoursHtml()}</div>
       <p class="muted" style="font-size:12.5px;margin-top:16px">VECTEURDIST SAS · RCS Mamoudzou 944 040 351 · <a href="#infos">Mentions légales, CGV et confidentialité</a></p>`;
   },
   installer(){
@@ -404,6 +423,7 @@ function render(){
   const view = Object.prototype.hasOwnProperty.call(VIEWS, v) && v!=="carrelage" ? v : "accueil";
   stopScanner();
   $("#view").innerHTML = VIEWS[view]();
+  tickClock();
   $("#view").dataset.view = view;
   document.querySelectorAll(".hsearch input").forEach(i=>{ if(i!==document.activeElement) i.value = state.q; });
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.go===(view==="kit"?"accueil":view)?"page":"false"));

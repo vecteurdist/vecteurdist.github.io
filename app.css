@@ -189,6 +189,8 @@ h2:first-child{margin-top:4px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:0}
 .kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .kv .today{color:var(--ink);font-weight:800;background:var(--y-soft)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:14px}.hrow .kv{flex:1;min-width:0;max-width:300px}
+.clock{flex:none;width:clamp(76px,24vw,140px);height:auto;stroke-linecap:round}.clock .cf{fill:var(--y);stroke:var(--ink);stroke-width:5}.clock .cm{stroke:var(--ink);stroke-width:2.5}.clock .ch{stroke:var(--ink);stroke-width:5}.clock .cn{stroke:var(--ink);stroke-width:3.5}.clock .cs{stroke:#E3241B;stroke-width:1.6}.clock .cc{fill:#E3241B}
 .kv dt.today{box-shadow:-8px 0 0 var(--y-soft);border-left:4px solid var(--y);padding-left:4px;margin-left:-8px}
 
 /* pied de page */

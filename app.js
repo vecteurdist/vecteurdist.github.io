@@ -47,7 +47,15 @@ const HOURS = [["Lundi","8h–12h · 14h–17h"],["Mardi","8h–12h · 14h–17h
 // Heure du magasin (Mayotte = UTC+3 toute l'année), quel que soit le réglage du téléphone : lire avec getUTC*
 const storeNow = () => new Date(Date.now()+3*3600e3);
 const dayIdx = d => (d.getUTCDay()+6)%7;
+// Fermetures exceptionnelles (AAAA-MM-JJ) : annoncées dans les horaires pendant les 6 jours qui précèdent
+const CLOSED = ["2027-01-01"];
+const isClosedDay = d => CLOSED.includes(d.toISOString().slice(0,10));
+function dayHours(i){
+  const now = storeNow(), d = new Date(+now+((i-dayIdx(now)+7)%7)*864e5);
+  return isClosedDay(d) ? "Fermé le "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"}).replace(/^1 /,"1er ") : HOURS[i][1];
+}
 function isOpen(d){
+  if(isClosedDay(d)) return false;
   const min = d.getUTCHours()*60+d.getUTCMinutes(), m = (h,x)=>h*60+(+x||0);
   return [...HOURS[dayIdx(d)][1].matchAll(/(\d+)h(\d*)–(\d+)h(\d*)/g)].some(r=>min>=m(+r[1],r[2]) && min<m(+r[3],r[4]));
 }
@@ -55,7 +63,7 @@ const openTxt = () => "Aujourd'hui : "+(isOpen(storeNow())?"ouvert":"fermé");
 function hoursHtml(){
   const idx = dayIdx(storeNow());
   const marks = Array.from({length:12},(_,i)=>`<line x1="50" y1="8" x2="50" y2="${i%3?12:15}" transform="rotate(${i*30} 50 50)"/>`).join("");
-  return `<div class="hrow"><dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${h[1]}</dd>`).join("")}</dl>
+  return `<div class="hrow"><dl class="kv">${HOURS.map((h,i)=>`<dt${i===idx?' class="today"':''}>${h[0]}</dt><dd${i===idx?' class="today"':''}>${dayHours(i)}</dd>`).join("")}</dl>
     <svg class="clock" viewBox="0 0 100 100" role="img" aria-label="Horloge à l'heure de Mayotte"><circle class="cf" cx="50" cy="50" r="46"/><g class="cm">${marks}</g>
       <line class="ch" x1="50" y1="54" x2="50" y2="29"/><line class="cn" x1="50" y1="56" x2="50" y2="18"/><line class="cs" x1="50" y1="60" x2="50" y2="15"/><circle class="cc" cx="50" cy="50" r="3.2"/></svg></div>`;
 }
